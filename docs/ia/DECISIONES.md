@@ -126,6 +126,29 @@ Formato: contexto, opciones, decisión y consecuencias.
   `python -m pip install -r requirements.txt`. Los tests del validador usan
   `unittest` de la biblioteca estándar, sin dependencias extra.
 
+## D-013 · 2026-12-17 · JSON del mapa generado y sin subir al repo
+- Contexto: casilla 3 de H2. El mapa (H3) necesita los temas, sus
+  dependencias y los puentes en un solo archivo.
+- Opciones:
+  - JSON subido al repo (`src/data/`): Astro no necesita Python para
+    construir, pero el archivo puede quedar desactualizado respecto de
+    `content/`.
+  - **JSON generado en `src/generated/mapa.json`, ignorado por git**: nunca
+    se desactualiza; a cambio, el build va a necesitar Python + PyYAML.
+  - JSON en `public/` para pedirlo con `fetch`: solo serviría del lado del
+    navegador; importarlo en Astro también permite páginas estáticas
+    (requisitos previos, rutas).
+- Decisión: `scripts/generar_mapa.py` valida primero (reusa
+  `validar_contenido.py`) y solo escribe si no hay errores. Formato
+  versionado (`version: 1`): `ramas`, `temas` (con `depende_de` y cantidad
+  de `ejercicios`) y `puentes` como `{a, b, motivo}` con `a < b`, sin
+  dirección. Salida ordenada, UTF-8 y LF: misma entrada, mismo archivo.
+- Consecuencias: conectar el script al build (`prebuild` y
+  `actions/setup-python` en `deploy.yml`) queda para H3, cuando el mapa se
+  use; hacerlo ahora rompería el build, porque el contenido referencia temas
+  que todavía no existen. Cómo se arman las páginas de teoría desde
+  `content/` (pendiente de D-011) pasa a H4, junto con la página de tema.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

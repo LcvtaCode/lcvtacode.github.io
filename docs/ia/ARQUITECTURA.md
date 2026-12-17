@@ -14,10 +14,12 @@ lcvtacode/
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
     copiar-pyodide.mjs     # (H1) copia Pyodide a public/pyodide/ antes de dev/build
     validar_contenido.py   # (H2) revisa content/ contra el esquema (D-011, D-012)
+    generar_mapa.py        # (H2) valida y escribe src/generated/mapa.json (D-013)
   tests/                   # (H2) tests de los scripts de Python (unittest)
   requirements.txt         # (H2) dependencias de Python: PyYAML
   src/                     # (H1) sitio Astro + Starlight
     content/docs/          # páginas de Starlight (teoría, por ahora)
+    generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, mapa)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
@@ -97,3 +99,22 @@ visualizador: AnimacionBusquedaBinaria
 
 El número del nombre del archivo da el orden. H4 puede sumar campos al
 hacer el corrector; quitar o renombrar campos requiere una decisión nueva.
+
+### JSON del mapa (`src/generated/mapa.json`, D-013)
+
+```json
+{
+  "version": 1,
+  "ramas": [{ "id": "lenguajes", "nombre": "Lenguajes" }],
+  "temas": [{
+    "id": "busqueda-binaria", "titulo": "…", "descripcion": "…",
+    "rama": "algoritmos", "nivel": "principiante", "duracion_min": 30,
+    "depende_de": ["bucles", "listas"], "lenguajes": ["c", "javascript", "python"],
+    "visualizador": "AnimacionBusquedaBinaria", "ejercicios": 2
+  }],
+  "puentes": [{ "a": "busqueda-binaria", "b": "logaritmos", "motivo": "…" }]
+}
+```
+
+Todo va ordenado; `visualizador` es `null` si el tema no tiene; en cada
+puente, `a` es el id que va primero alfabéticamente.

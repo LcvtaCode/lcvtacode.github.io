@@ -20,6 +20,7 @@ matemática e IA. Sitio estático, sin servidor, costo cero.
 - npm run dev          # servidor local (desde H1)
 - npm run build        # build de producción (desde H1)
 - python scripts/validar_contenido.py   # (desde H2; en Windows también `py`)
+- python scripts/generar_mapa.py        # valida y escribe src/generated/mapa.json
 - python -m unittest discover tests     # tests de los scripts de Python
 - python -m pip install -r requirements.txt   # una vez: PyYAML
 
