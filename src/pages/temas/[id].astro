@@ -1,0 +1,148 @@
+---
+// Página de cada tema, armada desde content/ (D-020): una por carpeta con tema.yaml.
+// Pestañas: Teoría (teoria.md + editor), Visualizador y Práctica (ejercicios).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { getCollection, getEntry, render } from 'astro:content';
+import AnimacionBusquedaBinaria from '../../components/AnimacionBusquedaBinaria.svelte';
+import EditorPython from '../../components/EditorPython.svelte';
+import { NOMBRES_DE_LENGUAJE } from '../../lib/mapa.js';
+import { NOMBRES_DE_TIPO, primerBloque } from '../../lib/temas.js';
+
+// Visualizadores disponibles, por el nombre que se escribe en `visualizador:` de tema.yaml.
+// Para sumar uno: importarlo arriba y agregarlo acá.
+const VISUALIZADORES = { AnimacionBusquedaBinaria };
+
+export async function getStaticPaths() {
+  const temas = await getCollection('temas');
+  return temas.map((tema) => ({ params: { id: tema.id }, props: { tema } }));
+}
+
+const { tema } = Astro.props;
+const datos = tema.data;
+
+const teoria = await getEntry('teorias', tema.id);
+if (!teoria) throw new Error(`El tema "${tema.id}" no tiene teoria.md`);
+const { Content: Teoria } = await render(teoria);
+const ejemplo = primerBloque(teoria.body ?? '');
+
+const nombreVisualizador = datos.visualizador ?? null;
+if (nombreVisualizador && !(nombreVisualizador in VISUALIZADORES)) {
+  throw new Error(
+    `El tema "${tema.id}" pide el visualizador "${nombreVisualizador}", que no está en src/pages/temas/[id].astro`,
+  );
+}
+
+// Requisitos con su título, para enlazarlos.
+const todos = await getCollection('temas');
+const tituloDe = Object.fromEntries(todos.map((t) => [t.id, t.data.titulo]));
+const requisitos = (datos.depende_de ?? []).map((id) => ({ id, titulo: tituloDe[id] ?? id }));
+
+// Ejercicios del tema, en el orden de sus archivos (01-, 02-, ...).
+const ejercicios = (await getCollection('ejercicios'))
+  .filter((ejercicio) => ejercicio.id.startsWith(`${tema.id}/`))
+  .sort((a, b) => (a.filePath ?? '').localeCompare(b.filePath ?? ''))
+  .map((ejercicio) => {
+    const e = ejercicio.data;
+    // "predecir" muestra el programa; los demás, el punto de partida.
+    // En "traducir" ese código está en el lenguaje de origen.
+    const codigo = e.tipo === 'predecir' ? e.codigo : e.codigo_inicial;
+    const lenguaje = e.tipo === 'traducir' ? e.lenguaje_origen : e.lenguaje;
+    return { id: e.id, tipo: e.tipo, enunciado: e.enunciado, codigo, lenguaje };
+  });
+---
+
+<!-- Sin índice "En esta página": los títulos quedan repartidos en pestañas
+     y un enlace a una pestaña oculta no llevaría a ningún lado. -->
+<StarlightPage
+  frontmatter={{ title: datos.titulo, description: datos.descripcion, tableOfContents: false }}
+>
+  <p class="resumen">
+    {datos.descripcion}
+    <br />
+    <small>
+      Nivel {datos.nivel} · {datos.duracion_min} min
+      {requisitos.length > 0 && (
+        <>
+          {' '}· Conviene saber antes:{' '}
+          {requisitos.map((r, i) => (
+            <>
+              {i > 0 && ', '}
+              <a href={`/temas/${r.id}/`}>{r.titulo}</a>
+            </>
+          ))}
+        </>
+      )}
+    </small>
+  </p>
+
+  <div class="pestanas">
+    <Tabs>
+      <TabItem label="Teoría" icon="open-book">
+        <Teoria />
+        {ejemplo && (
+          <>
+            <h2 id="probalo">Probalo en Python</h2>
+            <p>
+              Tocá <strong>Ejecutar</strong> (o <kbd>Ctrl+Enter</kbd>). Cambiá los datos y fijate qué
+              cambia en la salida.
+            </p>
+            <EditorPython client:visible codigo={ejemplo} />
+          </>
+        )}
+      </TabItem>
+
+      <TabItem label="Visualizador" icon="puzzle">
+        {nombreVisualizador === 'AnimacionBusquedaBinaria' && (
+          <>
+            <p>
+              Avanzá con los botones o tocá <strong>Reproducir</strong>. Probá buscar un número que no
+              esté en la lista para ver qué pasa cuando <code>izq</code> supera a <code>der</code>.
+            </p>
+            <AnimacionBusquedaBinaria client:visible />
+          </>
+        )}
+        {!nombreVisualizador && <p>Este tema todavía no tiene visualizador.</p>}
+      </TabItem>
+
+      <TabItem label="Práctica" icon="pencil">
+        {ejercicios.length === 0 && <p>Este tema todavía no tiene ejercicios.</p>}
+        {ejercicios.length > 0 && (
+          <p>
+            Por ahora podés leerlos y pensarlos; muy pronto vas a poder resolverlos y corregirlos acá.
+          </p>
+        )}
+        <ol class="ejercicios">
+          {ejercicios.map((ejercicio) => (
+            <li data-ejercicio={ejercicio.id}>
+              <h3>{NOMBRES_DE_TIPO[ejercicio.tipo] ?? ejercicio.tipo}</h3>
+              <p>{ejercicio.enunciado}</p>
+              {ejercicio.codigo && (
+                <Code
+                  code={ejercicio.codigo.trimEnd()}
+                  lang={ejercicio.lenguaje}
+                  title={NOMBRES_DE_LENGUAJE[ejercicio.lenguaje] ?? ejercicio.lenguaje}
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      </TabItem>
+    </Tabs>
+  </div>
+</StarlightPage>
+
+<style>
+  .resumen small {
+    color: var(--sl-color-gray-3);
+  }
+  .ejercicios {
+    padding-inline-start: 1.25rem;
+  }
+  /* En un celular las tres pestañas no entraban (Práctica quedaba cortada). */
+  @media (max-width: 30rem) {
+    .pestanas :global([role='tab']) {
+      padding-inline: 0.75rem;
+    }
+  }
+</style>

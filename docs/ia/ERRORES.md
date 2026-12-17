@@ -82,3 +82,6 @@ Formato de cada entrada (reglas, no relatos; si pasan de 30, agrupar):
   pantalla; un clic por script justo después de `scrollIntoView` se pierde.
 - Regla: antes de interactuar con una isla de Astro en una prueba, esperar
   a que su `<astro-island>` ya no tenga el atributo `ssr`.
+  Para que se hidrate, mostrar el panel de la vista previa y hacer scroll
+  real (`computer` → `scroll`): con el panel oculto o con `scrollIntoView`
+  por script, el `IntersectionObserver` puede no dispararse nunca.

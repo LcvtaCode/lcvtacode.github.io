@@ -7,12 +7,9 @@ import MapaEstudio from '../../components/MapaEstudio.svelte';
 import { getCollection } from 'astro:content';
 import mapa from '../../generated/mapa.json';
 
-{/* Temas que ya tienen página (por ahora, las de src/content/docs/teoria/).
-    Cuando H4 cree las demás, el botón "Abrir tema" aparece solo. */}
+{/* Temas que tienen página: todos los de content/ (D-020). */}
 export const paginas = Object.fromEntries(
-  (await getCollection('docs'))
-    .filter((pagina) => pagina.id.startsWith('teoria/'))
-    .map((pagina) => [pagina.id.slice('teoria/'.length), `/${pagina.id}/`]),
+  (await getCollection('temas')).map((tema) => [tema.id, `/temas/${tema.id}/`]),
 );
 
 export const nombreDeRama = Object.fromEntries(mapa.ramas.map((rama) => [rama.id, rama.nombre]));

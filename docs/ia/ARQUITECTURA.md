@@ -22,13 +22,18 @@ lcvtacode/
                            # (H3) *.test.mjs: tests de src/lib/ con node:test (`npm test`)
   requirements.txt         # (H2) dependencias de Python: PyYAML
   src/                     # (H1) sitio Astro + Starlight
-    content/docs/          # páginas de Starlight: teoría y mapa.mdx (/mapa/, H3)
+    content/docs/          # páginas de Starlight: inicio y mapa.mdx (/mapa/, H3)
+    content.config.ts      # colecciones: docs (Starlight) y temas, teorias y ejercicios,
+                           # leídas de content/ con glob() (H4, D-020)
+    pages/temas/[id].astro # (H4) página de cada tema en /temas/<id>/ con pestañas
+                           # Teoría, Visualizador y Práctica (StarlightPage + Tabs)
     generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, MapaEstudio)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación,
                            # mapa.js (niveles, posiciones, filtros, requisitos y puentes, H3),
                            # progreso.js (estado de cada tema en IndexedDB, D-018),
-                           # ruta.js (ruta personalizada, guardada en ?ruta= de la dirección)
+                           # ruta.js (ruta personalizada, guardada en ?ruta= de la dirección),
+                           # temas.js (id por carpeta, primer bloque de código y menú lateral, H4)
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
                            # contenido.yml: tests, validador y verificador (H2)

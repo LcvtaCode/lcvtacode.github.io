@@ -55,7 +55,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 ## 👉 H4. Teoría, comparador y ejercicios
 **Objetivo:** que se pueda estudiar y practicar de verdad.
 
-- [ ] Página de tema con pestañas Teoría, Visualizador y Práctica
+- [x] Página de tema con pestañas Teoría, Visualizador y Práctica
 - [ ] Comparador lado a lado (Python, JavaScript, C)
 - [ ] Ejercicios de 4 tipos: predecir salida, completar, encontrar el bug y traducir
 - [ ] Corrección automática con casos de prueba y mensajes de error claros
