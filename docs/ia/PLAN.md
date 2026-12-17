@@ -22,7 +22,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 - [x] Sitio Astro + Starlight con una página de teoría en Markdown
 - [x] Un editor CodeMirror que ejecuta Python con Pyodide y muestra la salida
 - [x] Una animación simple (búsqueda binaria) en un componente Svelte
-- [ ] Deploy automático a `lcvtacode.github.io` con GitHub Actions
+- [x] Deploy automático a `lcvtacode.github.io` con GitHub Actions
 
 **Skills:** `frontend-design` (y opcional `theme-factory`), `webapp-testing`.
 **Listo cuando:** abrís el link desde el celular, corrés código Python y ves la animación.

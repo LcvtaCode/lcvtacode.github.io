@@ -18,7 +18,7 @@ lcvtacode/
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, mapa)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación
   public/                  # archivos estáticos (pyodide/ se genera, no se sube)
-  .github/workflows/       # (H1) deploy a GitHub Pages
+  .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
 ```
 
 ## Flujo de datos (previsto)

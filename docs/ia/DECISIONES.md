@@ -70,6 +70,16 @@ Formato: contexto, opciones, decisión y consecuencias.
 - Consecuencias: patrón a repetir en los visualizadores de H7. Respeta
   `prefers-reduced-motion`.
 
+## D-009 · 2026-12-17 · Deploy con GitHub Actions, pasos explícitos
+- Contexto: casilla 4 de H1, publicar en https://lcvtacode.github.io.
+- Opciones: acción oficial de Astro (`withastro/action`) o pasos explícitos.
+- Decisión: `.github/workflows/deploy.yml` con acciones oficiales de GitHub
+  (checkout, setup-node con Node 24, `npm ci`, `npm run build`,
+  upload-pages-artifact, deploy-pages). Pages configurado con fuente
+  "GitHub Actions" (antes servía la rama main tal cual).
+- Consecuencias: cada push a main publica el sitio. El build en CI es el
+  mismo que en local, copia de Pyodide incluida.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.
