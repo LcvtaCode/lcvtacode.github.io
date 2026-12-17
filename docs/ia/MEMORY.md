@@ -13,7 +13,7 @@ opciones) antes de escribir código.
 ## Info clave vigente
 - Node 24 LTS, npm 11. Usar npm, no yarn.
 - Python 3.14, accesible como `python`.
-- Repo: github.com/LcvtaCode/lcvtacode (público). Cuenta activa en
+- Repo: github.com/LcvtaCode/lcvtacode.github.io (público). Cuenta activa en
   `gh`: LautaroLacivitaDev (dueña de la organización).
 ## Bloqueos
 Ninguno.

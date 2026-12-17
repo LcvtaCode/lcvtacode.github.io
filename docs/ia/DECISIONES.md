@@ -25,6 +25,23 @@ Formato: contexto, opciones, decisión y consecuencias.
 - Decisión: Node 24 LTS. El workflow de deploy usará la misma versión.
 - Consecuencias: ninguna conocida; Astro soporta Node 24.
 
+## D-004 · 2026-12-17 · Dependencias iniciales del sitio
+- Contexto: casilla 1 de H1, crear el sitio con Astro + Starlight (D-001).
+- Opciones: generador oficial en la raíz, generador en carpeta temporal,
+  instalación manual mínima.
+- Decisión: instalación manual con `astro` (^7.5.2) y `@astrojs/starlight`
+  (^0.43.3). Así no se pisan archivos del repo y cada archivo se entiende.
+- Consecuencias: `npm audit` marca 6 avisos moderados en `svgo`/`css-what`
+  (dependencias de build). El arreglo sugerido baja Astro a v5: no se
+  aplica; revisar cuando salga una versión corregida.
+
+## D-005 · 2026-12-17 · Repo renombrado a lcvtacode.github.io
+- Contexto: el sitio debe quedar en `lcvtacode.github.io` (raíz). Con el
+  repo `lcvtacode` quedaría en `lcvtacode.github.io/lcvtacode/`.
+- Decisión: renombrar el repo a `LcvtaCode/lcvtacode.github.io`.
+- Consecuencias: Astro no necesita `base`. GitHub redirige el nombre viejo,
+  pero el remoto local ya apunta al nuevo.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

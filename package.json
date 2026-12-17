@@ -1,0 +1,24 @@
+{
+  "name": "lcvtacode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma web gratuita y de código abierto para estudiar programación, algoritmos, matemática e IA en español, a través de un mapa de estudio interactivo.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LcvtaCode/lcvtacode.github.io.git"
+  },
+  "homepage": "https://lcvtacode.github.io",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.2"
+  }
+}

@@ -19,7 +19,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 ## 👉 H1. Prototipo para validar el stack
 **Objetivo:** comprobar que todo funciona junto antes de invertir tiempo.
 
-- [ ] Sitio Astro + Starlight con una página de teoría en Markdown
+- [x] Sitio Astro + Starlight con una página de teoría en Markdown
 - [ ] Un editor CodeMirror que ejecuta Python con Pyodide y muestra la salida
 - [ ] Una animación simple (búsqueda binaria) en un componente Svelte
 - [ ] Deploy automático a `lcvtacode.github.io` con GitHub Actions
