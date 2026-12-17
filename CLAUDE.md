@@ -14,6 +14,7 @@ matemática e IA. Sitio estático, sin servidor, costo cero.
 - Antes de cambiar dependencias o diseño: docs/ia/DECISIONES.md
 - Antes de escribir código: docs/ia/CONVENCIONES.md
 - Término dudoso: docs/ia/GLOSARIO.md
+- Al testear o antes de aprobar un hito: docs/ia/QA.md (rol QA senior)
 
 ## Comandos
 - npm run dev          # servidor local (desde H1)

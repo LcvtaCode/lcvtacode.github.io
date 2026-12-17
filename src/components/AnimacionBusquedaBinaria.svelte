@@ -1,7 +1,7 @@
 <script>
   // Animación de búsqueda binaria: muestra paso a paso cómo se mueven izq, medio y der.
   // La lógica está en src/lib/busqueda-binaria.js; acá solo se dibuja.
-  import { onDestroy } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
   import { calcularPasos, listaAlAzar } from '../lib/busqueda-binaria.js';
 
   // Lista y objetivo iniciales (fijos, para que el HTML del servidor y el del navegador coincidan).
@@ -15,7 +15,9 @@
   let objetivo = $state(objetivoInicial);
   let indice = $state(0);           // paso que se está mostrando
   let reproduciendo = $state(false);
+  let aviso = $state('');           // mensaje de validación del campo "Buscar el"
   let temporizador = null;
+  let botonPrincipal;               // Reproducir / Pausa (recibe el foco si otro botón se deshabilita)
 
   const pasos = $derived(calcularPasos(lista, objetivo));
   const paso = $derived(pasos[indice]);
@@ -43,10 +45,30 @@
     reproduciendo = false;
     clearInterval(temporizador);
   }
+  function alternar() {
+    if (reproduciendo) pausar();
+    else reproducir();
+  }
 
+  // Si el botón que se acaba de tocar queda deshabilitado, el foco de teclado
+  // pasa a Reproducir en vez de perderse (BUG-013).
+  async function cuidarFoco(evento) {
+    const boton = evento.currentTarget;
+    await tick();
+    if (boton.disabled) botonPrincipal?.focus();
+  }
+
+  // Solo acepta enteros de 1 a 99; si no, avisa y vuelve a mostrar el valor anterior (BUG-008).
   function cambiarObjetivo(evento) {
-    const valor = Number.parseInt(evento.currentTarget.value, 10);
-    if (Number.isNaN(valor)) return;
+    const campo = evento.currentTarget;
+    const texto = campo.value.trim();
+    const valor = Number(texto);
+    if (texto === '' || !Number.isInteger(valor) || valor < 1 || valor > 99) {
+      aviso = `Elegí un número entero entre 1 y 99. Sigo buscando el ${objetivo}.`;
+      campo.value = String(objetivo);
+      return;
+    }
+    aviso = '';
     objetivo = valor;
     reiniciar();
   }
@@ -57,20 +79,22 @@
     objetivo = Math.random() < 0.8
       ? lista[Math.floor(Math.random() * lista.length)]
       : 1 + Math.floor(Math.random() * 99);
+    aviso = '';
     reiniciar();
   }
 
   onDestroy(pausar);
 </script>
 
-<div class="animacion not-content">
+<div class="animacion not-content" data-pagefind-ignore>
   <div class="opciones">
     <label>
       Buscar el
-      <input type="number" min="1" max="99" value={objetivo} onchange={cambiarObjetivo} />
+      <input type="number" min="1" max="99" step="1" value={objetivo} onchange={cambiarObjetivo} />
     </label>
     <button class="secundario" onclick={nuevaLista}>🎲 Lista nueva</button>
   </div>
+  <p class="aviso" aria-live="polite">{aviso}</p>
 
   <!-- Casilleros con punteros: medio arriba, izq y der abajo. -->
   <div class="tablero" style="--n: {lista.length}">
@@ -98,14 +122,13 @@
   <p class="mensaje" aria-live="polite">{paso.mensaje}</p>
 
   <div class="controles">
-    <button onclick={anterior} disabled={indice === 0} aria-label="Paso anterior">◀&#xFE0E;</button>
-    {#if reproduciendo}
-      <button class="principal" onclick={pausar}>⏸&#xFE0E; Pausa</button>
-    {:else}
-      <button class="principal" onclick={reproducir}>▶&#xFE0E; {esUltimo ? 'Otra vez' : 'Reproducir'}</button>
-    {/if}
-    <button onclick={siguiente} disabled={esUltimo} aria-label="Paso siguiente">▶&#xFE0E;</button>
-    <button onclick={reiniciar} disabled={indice === 0} aria-label="Reiniciar">↺</button>
+    <button onclick={(e) => { anterior(); cuidarFoco(e); }} disabled={indice === 0} aria-label="Paso anterior">◀&#xFE0E;</button>
+    <!-- Un solo botón que cambia de texto: así no se pierde el foco al alternar. -->
+    <button class="principal" bind:this={botonPrincipal} onclick={alternar}>
+      {#if reproduciendo}⏸&#xFE0E; Pausa{:else}▶&#xFE0E; {esUltimo ? 'Otra vez' : 'Reproducir'}{/if}
+    </button>
+    <button onclick={(e) => { siguiente(); cuidarFoco(e); }} disabled={esUltimo} aria-label="Paso siguiente">▶&#xFE0E;</button>
+    <button onclick={(e) => { reiniciar(); cuidarFoco(e); }} disabled={indice === 0} aria-label="Reiniciar">↺</button>
     <span class="contador">Paso {indice + 1} de {pasos.length}</span>
   </div>
 </div>
@@ -129,8 +152,13 @@
   }
   .opciones {
     justify-content: space-between;
-    margin-bottom: 1rem;
     font-size: 0.9rem;
+  }
+  .aviso {
+    min-height: 1.25rem;
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.8rem;
+    color: var(--sl-color-orange-high);
   }
   input {
     width: 4rem;
@@ -235,10 +263,11 @@
     opacity: 0.4;
     cursor: default;
   }
+  /* Color "high" + texto invertido: contraste alto en modo claro y oscuro (BUG-005). */
   button.principal {
     border-color: transparent;
-    background: var(--sl-color-accent);
-    color: var(--sl-color-black);
+    background: var(--sl-color-accent-high);
+    color: var(--sl-color-text-invert);
   }
   .contador {
     margin-left: auto;

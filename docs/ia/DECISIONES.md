@@ -80,6 +80,19 @@ Formato: contexto, opciones, decisión y consecuencias.
 - Consecuencias: cada push a main publica el sitio. El build en CI es el
   mismo que en local, copia de Pyodide incluida.
 
+## D-010 · 2026-12-17 · Correcciones de QA (ronda 1)
+- Contexto: QA.md ronda 1 encontró 13 defectos en H1.
+- Decisiones:
+  - La salida de Python se manda en lotes cada 50 ms (modo `write` de
+    Pyodide, con `isatty` para que vacíe por línea) y la página muestra como
+    máximo 20 000 caracteres. Regla para todo componente que reciba datos de
+    un worker: nunca un mensaje ni un re-render por cada dato.
+  - Se declaran `@codemirror/view`, `@codemirror/state` y
+    `@codemirror/commands`, que ya se usaban (Tab para indentar).
+  - Los botones principales usan `--sl-color-accent-high` con
+    `--sl-color-text-invert` (contraste AA en los dos temas).
+- Consecuencias: ver QA.md ronda 2.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

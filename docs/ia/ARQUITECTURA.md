@@ -17,7 +17,7 @@ lcvtacode/
     content/docs/          # páginas de Starlight (teoría, por ahora)
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, mapa)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación
-  public/                  # archivos estáticos (pyodide/ se genera, no se sube)
+  public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
 ```
 
