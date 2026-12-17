@@ -53,3 +53,12 @@ export function resumirPruebas(resultados) {
   if (bien === total) return `¡Pasaste ${total === 1 ? 'la prueba' : `las ${total} pruebas`}!`;
   return `Pasaste ${bien} de ${total} pruebas.`;
 }
+
+// ¿Ya se puede ofrecer la solución? (D-023) Después de ver todas las pistas,
+// de resolver el ejercicio o, si no tiene pistas, del primer intento.
+export function puedeVerSolucion({ pistasVistas, totalPistas, intentos, resuelto }) {
+  if (resuelto) return true;
+  if (totalPistas > 0) return pistasVistas >= totalPistas;
+  return intentos > 0;
+}
+

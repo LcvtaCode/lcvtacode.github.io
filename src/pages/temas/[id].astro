@@ -58,7 +58,8 @@ const ejercicios = (await getCollection('ejercicios'))
         : e.tipo === 'traducir'
           ? { codigo: e.codigo_inicial, lenguaje: e.lenguaje_origen }
           : null;
-    // Al navegador va solo lo necesario para resolverlo: sin pistas ni solución (D-022).
+    // Al navegador va solo lo necesario para resolverlo. Las pistas y la solución
+    // se piden aparte, al usarlas (D-022, D-023): acá va solo cuántas pistas hay.
     const paraResolver = {
       id: e.id,
       tipo: e.tipo,
@@ -68,6 +69,8 @@ const ejercicios = (await getCollection('ejercicios'))
       funcion: e.funcion,
       pruebas: e.pruebas,
       salida_esperada: e.salida_esperada,
+      total_pistas: (e.pistas ?? []).length,
+      url_ayuda: `/temas/${tema.id}/ayuda.json`,
     };
     return { id: e.id, tipo: e.tipo, enunciado: e.enunciado, lectura, paraResolver };
   });

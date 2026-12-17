@@ -3,15 +3,18 @@
   // - predecir: se escribe la salida y se compara con salida_esperada.
   // - completar, bug, implementar y traducir: se edita el código y se corren las pruebas.
   // El código de solo lectura (el programa de predecir, el origen de traducir) llega
-  // ya resaltado por Astro en `children`.
+  // ya resaltado por Astro en `children`. Las pistas y la solución se piden al
+  // usarlas (D-023).
   import { onMount, onDestroy } from 'svelte';
   import { crearEditorPython } from '../lib/editor.js';
   import { probarCodigo } from '../lib/ejecutar-codigo.js';
+  import { pedirAyuda } from '../lib/ayuda.js';
   import {
     compararSalida,
     contarHuecos,
     describirDiferencia,
     describirPrueba,
+    puedeVerSolucion,
     resumirPruebas,
   } from '../lib/correccion.js';
 
@@ -35,6 +38,55 @@
   // { tipo: 'aviso' | 'bien' | 'mal', titulo, detalle?, pruebas? }
   let resultado = $state(null);
   let impreso = $state(''); // lo que imprimió el código del usuario al probarlo
+
+  // Ayuda (D-023): pistas de a una y, al final, la solución.
+  const totalPistas = ejercicio.total_pistas ?? 0;
+  let intentos = $state(0);
+  let resuelto = $state(false);
+  let pistas = $state([]);         // las que ya se mostraron
+  let solucion = $state(null);     // texto de la solución, cuando se muestra
+  let confirmando = $state(false); // primer clic en "Ver la solución"
+  let cargandoAyuda = $state(false);
+  let errorAyuda = $state('');
+  let solucionDisponible = $derived(
+    puedeVerSolucion({ pistasVistas: pistas.length, totalPistas, intentos, resuelto }),
+  );
+
+  async function traerAyuda() {
+    cargandoAyuda = true;
+    errorAyuda = '';
+    try {
+      const ayuda = await pedirAyuda(ejercicio.url_ayuda);
+      return ayuda[ejercicio.id] ?? { pistas: [], solucion: '' };
+    } catch {
+      errorAyuda = 'No se pudo cargar la ayuda. Revisá la conexión e intentá de nuevo.';
+      return null;
+    } finally {
+      cargandoAyuda = false;
+    }
+  }
+
+  async function verPista() {
+    const ayuda = await traerAyuda();
+    if (ayuda && pistas.length < ayuda.pistas.length) pistas = ayuda.pistas.slice(0, pistas.length + 1);
+  }
+
+  async function verSolucion() {
+    if (!confirmando) {
+      confirmando = true;
+      return;
+    }
+    const ayuda = await traerAyuda();
+    if (ayuda) solucion = ayuda.solucion.trimEnd();
+    confirmando = false;
+  }
+
+  // Cuenta un intento real (no los avisos, como "queda un hueco") y si se resolvió.
+  function registrar(nuevo) {
+    resultado = nuevo;
+    if (nuevo.tipo !== 'aviso') intentos += 1;
+    if (nuevo.tipo === 'bien') resuelto = true;
+  }
 
   onMount(() => {
     if (conPruebas && corregible) {
@@ -64,9 +116,9 @@
         return;
       }
       const comparacion = compararSalida(respuesta, ejercicio.salida_esperada);
-      resultado = comparacion.correcto
+      registrar(comparacion.correcto
         ? { tipo: 'bien', titulo: '¡Correcto! Eso es exactamente lo que imprime.' }
-        : { tipo: 'mal', titulo: 'Todavía no.', detalle: describirDiferencia(comparacion) };
+        : { tipo: 'mal', titulo: 'Todavía no.', detalle: describirDiferencia(comparacion) });
       return;
     }
 
@@ -95,7 +147,7 @@
           impreso = (impreso + texto).slice(-5000);
         },
       });
-      resultado = interpretar(datos);
+      registrar(interpretar(datos));
     } catch (error) {
       console.error(error);
       resultado = { tipo: 'mal', titulo: 'No se pudo probar el código. Recargá la página e intentá de nuevo.' };
@@ -187,6 +239,46 @@
           <pre>{impreso}</pre>
         </details>
       {/if}
+    </div>
+  {/if}
+
+  {#if totalPistas > 0 || corregible}
+    <div class="ayuda">
+      {#each pistas as pista, i}
+        <p class="pista"><strong>Pista {i + 1}:</strong> {pista}</p>
+      {/each}
+
+      {#if solucion !== null}
+        <div class="solucion">
+          <p class="rotulo">{ejercicio.tipo === 'predecir' ? 'Explicación' : 'Una solución posible'}:</p>
+          {#if ejercicio.tipo === 'predecir'}
+            <p>{solucion}</p>
+          {:else}
+            <pre>{solucion}</pre>
+          {/if}
+        </div>
+      {/if}
+
+      <div class="barra" aria-live="polite">
+        {#if pistas.length < totalPistas}
+          <button class="secundario" onclick={verPista} disabled={cargandoAyuda}>
+            💡 Ver una pista ({pistas.length + 1} de {totalPistas})
+          </button>
+        {/if}
+        {#if solucion === null}
+          {#if solucionDisponible}
+            <button class="secundario" class:confirmar={confirmando} onclick={verSolucion} disabled={cargandoAyuda}>
+              {confirmando ? '¿Seguro? Tocá de nuevo para verla' : 'Ver la solución'}
+            </button>
+          {:else}
+            <span class="estado">
+              {totalPistas > 0 ? 'La solución se habilita después de ver todas las pistas.' : 'La solución se habilita después del primer intento.'}
+            </span>
+          {/if}
+        {/if}
+        {#if cargandoAyuda}<span class="estado">Cargando…</span>{/if}
+        {#if errorAyuda}<span class="estado error-ayuda">{errorAyuda}</span>{/if}
+      </div>
     </div>
   {/if}
 </div>
@@ -293,6 +385,39 @@
   .pruebas code {
     color: var(--sl-color-white);
     font-size: 0.85rem;
+  }
+  .ayuda {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--sl-color-gray-5);
+  }
+  .pista {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    border-radius: 0 0.375rem 0.375rem 0;
+  }
+  .solucion p {
+    margin: 0.25rem 0 0;
+  }
+  .solucion pre {
+    margin: 0.25rem 0 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--sl-color-bg-nav);
+    font-family: var(--__sl-font-mono, monospace);
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .confirmar {
+    outline: 2px solid var(--sl-color-orange-high);
+  }
+  .error-ayuda {
+    color: var(--sl-color-red-high);
   }
   .impreso {
     margin-top: 0.5rem;

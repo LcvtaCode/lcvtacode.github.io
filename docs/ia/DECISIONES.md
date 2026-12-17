@@ -299,6 +299,22 @@ Formato: contexto, opciones, decisión y consecuencias.
   en otro lenguaje se muestra con un aviso de que aún no se corrige en el
   navegador. Las pistas y la solución quedan para la casilla 5.
 
+## D-023 · 2026-12-17 · Pistas y solución en un JSON aparte, pedido al usarlas
+- Contexto: casilla 5 de H4 (pistas progresivas y solución al final). Un
+  sitio estático no puede esconder nada: lo que llega al navegador se puede
+  leer. Lo que sí se puede evitar es ver la solución por accidente.
+- Opciones: incluirlas en las props de `Ejercicio` (quedan en el HTML y en el
+  índice de búsqueda); **un JSON por tema (`/temas/<id>/ayuda.json`) que se
+  pide la primera vez que alguien toca "Ver una pista" o "Ver la solución"**.
+- Decisión: endpoint estático `src/pages/temas/[id]/ayuda.json.ts` con
+  `{ <id del ejercicio>: { pistas, solucion } }`. Las pistas se muestran de a
+  una. La solución se habilita después de ver todas las pistas, de resolver
+  el ejercicio o, si no tiene pistas, del primer intento; y pide un segundo
+  clic para confirmarla. En "predecir" la solución es la explicación.
+- Consecuencias: el HTML del tema no trae pistas ni soluciones (no las
+  indexa Pagefind). Sin conexión, la ayuda que no se pidió antes no carga y
+  se avisa. El progreso de pistas vistas no se guarda (H5).
+
 ## Pendientes (para más adelante)
 - Ejecutar C en el navegador (D-021): cuando haya una opción liviana, mantenida y gratuita.
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.

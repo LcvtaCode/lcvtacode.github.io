@@ -27,6 +27,7 @@ lcvtacode/
                            # leídas de content/ con glob() (H4, D-020)
     pages/temas/[id].astro # (H4) página de cada tema en /temas/<id>/ con pestañas
                            # Teoría, Visualizador y Práctica (StarlightPage + Tabs)
+    pages/temas/[id]/ayuda.json.ts # (H4) pistas y solución de los ejercicios del tema (D-023)
     generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, MapaEstudio)
                            # y Comparador.astro (comparador de lenguajes, H4, D-021);
@@ -38,7 +39,8 @@ lcvtacode/
                            # temas.js (id por carpeta, primer bloque de código y menú lateral, H4),
                            # ejecutar-codigo.js, js-worker.js y js-formato.js (ejecutar Python
                            # y JavaScript del comparador en Web Workers, D-021), editor.js
-                           # (CodeMirror compartido) y correccion.js (mensajes de la corrección, D-022)
+                           # (CodeMirror compartido), correccion.js (mensajes de la corrección, D-022)
+                           # y ayuda.js (pide ayuda.json una vez por tema, D-023)
     styles/editor.css      # (H4) colores del resaltado de los editores, modo claro y oscuro
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages

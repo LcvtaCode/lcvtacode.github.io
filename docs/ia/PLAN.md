@@ -59,7 +59,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 - [x] Comparador lado a lado (Python, JavaScript, C)
 - [x] Ejercicios de 4 tipos: predecir salida, completar, encontrar el bug y traducir
 - [x] Corrección automática con casos de prueba y mensajes de error claros
-- [ ] Pistas progresivas y solución al final
+- [x] Pistas progresivas y solución al final
 
 **Skills:** crear `/nuevo-ejercicio`; `webapp-testing`.
 **Listo cuando:** resolvés un ejercicio, fallás un caso y la app te dice exactamente cuál.

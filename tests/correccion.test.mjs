@@ -6,6 +6,7 @@ import {
   contarHuecos,
   describirDiferencia,
   describirPrueba,
+  puedeVerSolucion,
   resumirPruebas,
 } from '../src/lib/correccion.js';
 
@@ -46,3 +47,14 @@ test('describirPrueba y resumirPruebas arman los mensajes', () => {
   assert.equal(resumirPruebas([bien, bien]), '¡Pasaste las 2 pruebas!');
   assert.equal(resumirPruebas([bien]), '¡Pasaste la prueba!');
 });
+
+test('puedeVerSolucion: después de todas las pistas, de resolverlo o del primer intento sin pistas', () => {
+  const base = { pistasVistas: 0, totalPistas: 2, intentos: 0, resuelto: false };
+  assert.equal(puedeVerSolucion(base), false);
+  assert.equal(puedeVerSolucion({ ...base, pistasVistas: 1, intentos: 5 }), false);
+  assert.equal(puedeVerSolucion({ ...base, pistasVistas: 2 }), true);
+  assert.equal(puedeVerSolucion({ ...base, resuelto: true }), true);
+  assert.equal(puedeVerSolucion({ ...base, totalPistas: 0 }), false);
+  assert.equal(puedeVerSolucion({ ...base, totalPistas: 0, intentos: 1 }), true);
+});
+
