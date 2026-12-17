@@ -9,8 +9,6 @@ con 👉.
 
 - [x] Instalar Node.js, Python, Git, VS Code y Claude Code
 - [x] Crear la cuenta y la organización `lcvtacode` en GitHub
-- [x] ~~Hacer un tutorial corto de Git~~ (salteado por decisión del autor; se aprende sobre la marcha con ramas y PR desde H1)
-- [x] ~~Repasar lo básico de JavaScript moderno~~ (salteado por decisión del autor; se explica sobre la marcha en H1)
 - [x] Crear los archivos de contexto: `CLAUDE.md`, `AGENTS.md` y `docs/ia/`
 - [x] Crear las skills `/inicio-sesion` y `/cierre-sesion` en `.claude/skills/`
 - [x] Probar el ciclo completo: abrir una sesión, pedir una tarea mínima y cerrarla
