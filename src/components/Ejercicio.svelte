@@ -216,6 +216,10 @@
         {#if estado === 'cargando'}Cargando Python (solo la primera vez)…{/if}
         {#if estado === 'probando'}Probando…{/if}
       </span>
+      {#if conPruebas}
+        <!-- Tab indenta dentro del editor: hay que decir cómo salir (BUG-030, WCAG 2.1.2). -->
+        <span class="atajos">Ctrl+Enter prueba · Tab indenta · Esc y Tab sale</span>
+      {/if}
     </div>
 
     <div class="resultado" aria-live="polite">
@@ -385,6 +389,11 @@
   .pruebas code {
     color: var(--sl-color-white);
     font-size: 0.85rem;
+  }
+  .atajos {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--sl-color-gray-2);
   }
   .ayuda {
     display: flex;
