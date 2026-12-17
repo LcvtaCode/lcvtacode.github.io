@@ -9,7 +9,7 @@ lcvtacode/
   CLAUDE.md, AGENTS.md     # contexto para agentes de IA
   docs/ia/                 # memoria, errores, plan, decisiones, etc.
   .claude/skills/          # skills del proyecto: inicio-sesion, cierre-sesion,
-                           # validar-contenido y nuevo-tema (H2)
+                           # validar-contenido y nuevo-tema (H2), nuevo-ejercicio (H4)
   content/                 # (H2) temas en Markdown + YAML, una carpeta por tema
     <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml   # ver "Formato del contenido"
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
