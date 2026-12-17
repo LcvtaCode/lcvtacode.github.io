@@ -450,7 +450,9 @@ def validar(raiz, carpeta_componentes=None):
 
 def main(argumentos):
     # La consola de Windows usa cp1252 y no puede mostrar caracteres como "₂".
-    sys.stdout.reconfigure(encoding="utf-8")
+    # Si la salida está redirigida (por ejemplo, en los tests) no hay reconfigure.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     raiz = Path(argumentos[0]) if argumentos else RAIZ_PROYECTO / "content"
     if not raiz.is_dir():
         print(f"✗ No existe la carpeta de contenido: {raiz}")

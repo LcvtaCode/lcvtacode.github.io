@@ -8,13 +8,15 @@ Se actualiza al cerrar cada hito.
 lcvtacode/
   CLAUDE.md, AGENTS.md     # contexto para agentes de IA
   docs/ia/                 # memoria, errores, plan, decisiones, etc.
-  .claude/skills/          # skills del proyecto
+  .claude/skills/          # skills del proyecto: inicio-sesion, cierre-sesion,
+                           # validar-contenido y nuevo-tema (H2)
   content/                 # (H2) temas en Markdown + YAML, una carpeta por tema
     <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml   # ver "Formato del contenido"
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
     copiar-pyodide.mjs     # (H1) copia Pyodide a public/pyodide/ antes de dev/build
     validar_contenido.py   # (H2) revisa content/ contra el esquema (D-011, D-012)
     generar_mapa.py        # (H2) valida y escribe src/generated/mapa.json (D-013)
+    verificar_ejercicios.py # (H2) ejecuta el código del contenido: ¿da bien?
   tests/                   # (H2) tests de los scripts de Python (unittest)
   requirements.txt         # (H2) dependencias de Python: PyYAML
   src/                     # (H1) sitio Astro + Starlight

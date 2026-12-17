@@ -36,7 +36,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 - [x] 5 temas de ejemplo escritos completos
 - [x] Guía `CONTRIBUIR.md` para que otros puedan sumar temas
 
-**Skills:** crear `/validar-contenido` y `/nuevo-tema`.
+**Skills:** crear `/validar-contenido` y `/nuevo-tema` ✅ (creadas).
 **Listo cuando:** agregás un tema nuevo con solo crear una carpeta, y el validador avisa si hay errores.
 
 ## H3. Mapa de estudio interactivo

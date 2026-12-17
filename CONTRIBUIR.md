@@ -180,13 +180,18 @@ Cuidados:
   solo: `[5]` es `factorial(5)` y `[[1, 2, 3]]` es `f([1, 2, 3])`.
 - Usá `|` para textos de varias líneas que tienen que quedar tal cual
   (código, salida esperada) y `>` para párrafos.
-- Antes de abrir el pull request, **corré la solución** con las pruebas y
-  el programa de `predecir`: la salida tiene que ser idéntica.
-- En `bug` y `completar`, comprobá que el código inicial **no** pase todas
-  las pruebas: si no, no hay nada que resolver.
+- La solución tiene que pasar todas las pruebas, y el programa de
+  `predecir` tiene que imprimir exactamente `salida_esperada`.
+- En `bug`, `completar` e `implementar`, el código inicial **no** tiene que
+  pasar todas las pruebas: si no, no hay nada que resolver.
+
+Las dos cosas las comprueba `scripts/verificar_ejercicios.py` (paso 5).
 - Incluí casos borde en las pruebas (lista vacía, cero, negativos).
 
-### 5. Validar
+### 5. Validar y verificar
+
+Son dos comprobaciones. El **validador** revisa la forma (campos, ids,
+dependencias, ciclos):
 
 ```bash
 python scripts/validar_contenido.py
@@ -210,6 +215,14 @@ archivo:
 (Es lo que pasaría con el ejemplo de esta guía, porque `funciones` e
 `induccion` todavía no existen.)
 
+El **verificador** ejecuta el código en Python de tu tema: los programas de
+`predecir`, cada solución contra sus pruebas, el código inicial y los
+bloques de Python de la teoría.
+
+```bash
+python scripts/verificar_ejercicios.py recursion
+```
+
 Para ver cómo queda tu tema en los datos del mapa, podés correr
 `python scripts/generar_mapa.py`, que escribe `src/generated/mapa.json`
 (ese archivo no se sube).
@@ -217,9 +230,9 @@ Para ver cómo queda tu tema en los datos del mapa, podés correr
 ## Checklist del pull request
 
 - [ ] `python scripts/validar_contenido.py` pasa sin errores.
-- [ ] Cada solución pasa sus pruebas y cada `predecir` da su
-      `salida_esperada`.
-- [ ] El código de la teoría corre y hace lo que dice el texto.
+- [ ] `python scripts/verificar_ejercicios.py <id-del-tema>` da todo bien.
+- [ ] Los comentarios de la teoría ("# imprime 55") dicen lo que el código
+      realmente imprime.
 - [ ] El commit usa el tipo `contenido`.
 - [ ] El pull request dice qué tema agrega y de qué temas depende.
 
@@ -242,3 +255,7 @@ Indicale que lea `AGENTS.md` antes de empezar: ahí están las reglas del
 proyecto (Claude Code lo carga solo a través de `CLAUDE.md`). En tu rama,
 la IA no tiene que reescribir `docs/ia/MEMORY.md`: tu avance va en la
 descripción del pull request.
+
+Con Claude Code, el repo trae dos skills: `/nuevo-tema` arma un tema
+completo (te propone un plan antes de escribir) y `/validar-contenido`
+corre las dos comprobaciones y explica cada error.

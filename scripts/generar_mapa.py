@@ -98,7 +98,9 @@ def generar(raiz, salida, carpeta_componentes=None):
 
 
 def main(argumentos):
-    sys.stdout.reconfigure(encoding="utf-8")
+    # Si la salida está redirigida (por ejemplo, en los tests) no hay reconfigure.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     lector = argparse.ArgumentParser(description="Genera el JSON del mapa de estudio.")
     lector.add_argument("--contenido", type=Path, default=RAIZ_PROYECTO / "content",
                         help="carpeta de contenido (por defecto content/)")
