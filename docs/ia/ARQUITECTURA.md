@@ -88,7 +88,7 @@ visualizador: AnimacionBusquedaBinaria
 | `tipo` | sí | `predecir`, `completar`, `bug`, `traducir` o `implementar` |
 | `lenguaje` | sí | `python`, `javascript` o `c` |
 | `enunciado` | sí | texto (Markdown) |
-| `codigo_inicial` | según tipo | código que ve el usuario (no va en `predecir`, donde es `codigo`) |
+| `codigo_inicial` | en los demás | código que ve el usuario: en `completar` marca los huecos con `___`; en `bug` trae el error; en `traducir` es el código de partida, en `lenguaje_origen` |
 | `codigo` | en `predecir` | programa cuya salida hay que adivinar |
 | `salida_esperada` | en `predecir` | texto exacto que imprime `codigo` |
 | `funcion` | en los demás | nombre de la función que llaman las pruebas |

@@ -1,0 +1,23 @@
+id: tokenizacion-predecir
+tipo: predecir
+lenguaje: python
+enunciado: >
+  Este programa tokeniza una frase por palabras. ¿Qué imprime?
+codigo: |
+  vocabulario = ["<desc>", "el", "gato", "come", "pescado"]
+  texto = "el gato come queso"
+  ids = []
+  for palabra in texto.split():
+      if palabra in vocabulario:
+          ids.append(vocabulario.index(palabra))
+      else:
+          ids.append(0)
+  print(ids)
+salida_esperada: |
+  [1, 2, 3, 0]
+pistas:
+  - El id de cada palabra es su posición en el vocabulario, contando desde 0.
+  - ¿Está "queso" en el vocabulario?
+solucion: >
+  "el", "gato" y "come" están en las posiciones 1, 2 y 3. "queso" no está
+  en el vocabulario, así que se reemplaza por el token desconocido, con id 0.

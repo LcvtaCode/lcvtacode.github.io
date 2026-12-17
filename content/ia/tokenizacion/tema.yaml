@@ -1,0 +1,9 @@
+id: tokenizacion
+titulo: Tokenización
+descripcion: Cómo un modelo de lenguaje convierte un texto en una lista de números.
+rama: ia
+nivel: principiante
+duracion_min: 30
+depende_de:
+  - listas
+lenguajes: [python]

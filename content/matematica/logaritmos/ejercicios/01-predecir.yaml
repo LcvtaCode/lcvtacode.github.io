@@ -1,0 +1,27 @@
+id: logaritmos-predecir
+tipo: predecir
+lenguaje: python
+enunciado: >
+  Este programa divide n por 2 (división entera) hasta llegar a 1.
+  ¿Qué imprime?
+codigo: |
+  n = 40
+  pasos = 0
+  while n > 1:
+      n = n // 2
+      pasos += 1
+      print(n)
+  print("pasos:", pasos)
+salida_esperada: |
+  20
+  10
+  5
+  2
+  1
+  pasos: 5
+pistas:
+  - "40 // 2 es 20, y la división entera descarta los decimales: 5 // 2 es 2."
+  - El bucle termina cuando n llega a 1.
+solucion: >
+  n pasa por 20, 10, 5, 2 y 1: son 5 divisiones. Coincide con la parte
+  entera de log₂(40), que es aproximadamente 5,32.

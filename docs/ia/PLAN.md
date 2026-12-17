@@ -33,7 +33,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 - [x] Esquema YAML de un tema: id, rama, nivel, dependencias, puentes y ejercicios
 - [x] Script de Python que valida todos los temas (ids únicos, dependencias que existen, sin ciclos)
 - [x] Script que genera el JSON del mapa a partir del contenido
-- [ ] 5 temas de ejemplo escritos completos
+- [x] 5 temas de ejemplo escritos completos
 - [ ] Guía `CONTRIBUIR.md` para que otros puedan sumar temas
 
 **Skills:** crear `/validar-contenido` y `/nuevo-tema`.

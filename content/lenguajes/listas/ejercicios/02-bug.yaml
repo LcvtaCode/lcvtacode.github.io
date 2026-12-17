@@ -1,0 +1,32 @@
+id: listas-bug
+tipo: bug
+lenguaje: python
+enunciado: >
+  maximo(numeros) debería devolver el mayor valor de una lista que no está
+  vacía. Funciona con algunas listas pero falla con otras. Encontrá el bug y
+  corregilo.
+codigo_inicial: |
+  def maximo(numeros):
+      mayor = 0
+      for n in numeros:
+          if n > mayor:
+              mayor = n
+      return mayor
+funcion: maximo
+pruebas:
+  - entrada: [[3, 7, 2]]
+    salida: 7
+  - entrada: [[-5, -2, -9]]
+    salida: -2
+  - entrada: [[4]]
+    salida: 4
+pistas:
+  - Probá la función con una lista donde todos los números sean negativos.
+  - ¿Con qué valor conviene empezar mayor para no inventar un número que no está en la lista?
+solucion: |
+  def maximo(numeros):
+      mayor = numeros[0]   # empezar con un valor que sí está en la lista
+      for n in numeros:
+          if n > mayor:
+              mayor = n
+      return mayor

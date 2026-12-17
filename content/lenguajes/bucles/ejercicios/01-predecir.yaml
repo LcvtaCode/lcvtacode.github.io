@@ -1,0 +1,22 @@
+id: bucles-predecir
+tipo: predecir
+lenguaje: python
+enunciado: >
+  ¿Qué imprime este programa?
+codigo: |
+  total = 0
+  for i in range(1, 5):
+      total += i
+      print(i, total)
+salida_esperada: |
+  1 1
+  2 3
+  3 6
+  4 10
+pistas:
+  - range(1, 5) da los valores 1, 2, 3 y 4; el 5 no entra.
+  - En cada vuelta, total suma el valor de i antes de imprimir.
+solucion: >
+  El bucle da cuatro vueltas, con i valiendo 1, 2, 3 y 4. total va
+  acumulando: 1, 1 + 2 = 3, 3 + 3 = 6 y 6 + 4 = 10. En cada vuelta se
+  imprimen i y total.

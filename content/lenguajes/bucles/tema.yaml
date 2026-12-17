@@ -1,0 +1,7 @@
+id: bucles
+titulo: Bucles
+descripcion: Repetir instrucciones con for y while sin escribirlas una y otra vez.
+rama: lenguajes
+nivel: principiante
+duracion_min: 25
+lenguajes: [python, javascript, c]
