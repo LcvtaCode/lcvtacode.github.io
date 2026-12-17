@@ -455,7 +455,7 @@ sin él nada impide que un pull request rompa el contenido.
   verificador y `unittest`. En pull requests desde forks GitHub da permisos
   de solo lectura, así que ejecutar el código de los ejercicios no expone
   secretos.
-- Estado: arreglado; falta verlo correr en GitHub (ver ronda 4).
+- Estado: arreglado en `a1e3427` y verificado (2026-12-17, en GitHub: PR #1).
 
 ### BUG-018 · Baja · Los avisos no sugieren el nombre correcto
 - Pasos: llamar `tema.yml`, `teoria.mdx` o `01-p.yml` a los archivos.
@@ -530,7 +530,7 @@ casos de la ronda 3 con los mismos scripts de prueba.
 | BUG-014 | V-07 a V-11: `rama` y `nivel` como lista, `lenguajes: [[python]]`, `tipo` como lista y `lenguaje` como mapa dan "'rama' debe ser una de…" (y equivalentes), sin traceback. | ✅ |
 | BUG-015 | `bug` con bucle infinito en el código inicial: se corta a los 5 s y cuenta como "no pasa" (el ejercicio es válido). Solución con bucle infinito: ✗ "tardó más de 5 s (¿bucle infinito?)". Corrida completa: 12 s, sin colgarse. | ✅ |
 | BUG-016 | `predecir` con `input()` y "hola" en la entrada: ✗ "input() no está disponible en el editor del sitio (D-007)". CONTRIBUIR lo explica. | ✅ |
-| BUG-017 | Nuevo `.github/workflows/contenido.yml` (pull requests y push a `main`, Python 3.10 y 3.14): tests, validador, verificador y mapa. El YAML se lee bien y los pasos corren en local. **Falta verlo correr en GitHub**: recién corre al subir la rama. | ⏳ |
+| BUG-017 | Nuevo `.github/workflows/contenido.yml` (pull requests y push a `main`, Python 3.10 y 3.14): tests, validador, verificador y mapa. En el pull request #1 corrió en verde: Python 3.10 (16 s) y 3.14 (12 s), [run 49993587055](https://github.com/LcvtaCode/lcvtacode.github.io/actions/runs/49993587055). Cubre además la ejecución en Python 3.10 que la ronda 3 no había podido probar. | ✅ |
 | BUG-018 | `tema.yml`, `teoria.mdx` y `01-p.yml`: "encontré tema.yml: renombralo a tema.yaml" (y equivalentes). | ✅ |
 | BUG-019 | Tema que depende de sí mismo: un solo aviso. | ✅ |
 | BUG-020 | `ejercicios` como archivo: "'ejercicios' tiene que ser una carpeta, no un archivo". | ✅ |
@@ -544,10 +544,9 @@ casos de la ronda 3 con los mismos scripts de prueba.
 errores sobre el contenido real; sintaxis compatible con Python 3.10;
 `npm run build` con 3 páginas.
 
-**Veredicto:** 9 de 10 defectos verificados; BUG-017 queda verificado
-cuando el workflow corra en verde en GitHub (al subir la rama o abrir el
-pull request). 0 críticos ni altos abiertos: H2 pasa el criterio de
-aprobación.
+**Veredicto:** 10 de 10 defectos verificados (BUG-017, con el check
+"Contenido" en verde en el pull request #1). 0 defectos abiertos: H2 pasa
+el criterio de aprobación.
 
 ---
 
