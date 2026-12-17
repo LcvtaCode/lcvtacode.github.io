@@ -4,21 +4,21 @@ Del H0 al H6 forman el MVP. Cada hito termina con algo publicado y
 funcionando. El agente tilda; el autor aprueba. El hito actual se marca
 con 👉.
 
-## 👉 H0. Preparación
+## ✅ H0. Preparación (cerrado 2026-12-17)
 **Objetivo:** tener las herramientas listas y saber usarlas lo justo.
 
 - [x] Instalar Node.js, Python, Git, VS Code y Claude Code
 - [x] Crear la cuenta y la organización `lcvtacode` en GitHub
-- [ ] Hacer un tutorial corto de Git (commit, push, branch, pull request)
-- [ ] Repasar lo básico de JavaScript moderno: funciones flecha, `import`, `async/await`
+- [x] ~~Hacer un tutorial corto de Git~~ (salteado por decisión del autor; se aprende sobre la marcha con ramas y PR desde H1)
+- [x] ~~Repasar lo básico de JavaScript moderno~~ (salteado por decisión del autor; se explica sobre la marcha en H1)
 - [x] Crear los archivos de contexto: `CLAUDE.md`, `AGENTS.md` y `docs/ia/`
 - [x] Crear las skills `/inicio-sesion` y `/cierre-sesion` en `.claude/skills/`
-- [ ] Probar el ciclo completo: abrir una sesión, pedir una tarea mínima y cerrarla
+- [x] Probar el ciclo completo: abrir una sesión, pedir una tarea mínima y cerrarla
 
 **Listo cuando:** subís el repositorio a GitHub desde tu compu y, al abrir
 Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 
-## H1. Prototipo para validar el stack
+## 👉 H1. Prototipo para validar el stack
 **Objetivo:** comprobar que todo funciona junto antes de invertir tiempo.
 
 - [ ] Sitio Astro + Starlight con una página de teoría en Markdown

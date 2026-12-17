@@ -1,21 +1,23 @@
 # Memoria (se reescribe en cada sesión)
 
-Actualizado: 2026-12-17 · Hito actual: H0
+Actualizado: 2026-12-17 · Hito actual: H1
 
 ## Último realizado (máx. 50 palabras)
-Creados los archivos de contexto (CLAUDE.md, AGENTS.md, docs/ia/), las
-skills /inicio-sesion y /cierre-sesion, y el repositorio Git local.
+H0 cerrado: archivos de contexto, skills de sesión, repo público en
+LcvtaCode/lcvtacode y ciclo de sesión probado. Tutoriales de Git y
+JavaScript salteados por decisión del autor.
 
 ## Próximo paso
-Crear la organización `lcvtacode` en GitHub, subir el repo y probar el
-ciclo completo de sesión.
+Arrancar H1: proponer cómo crear el sitio Astro + Starlight (con
+opciones) antes de escribir código.
 
 ## Info clave vigente
 - Node 24 LTS, npm 11. Usar npm, no yarn.
-- Python 3.14, accesible como `python` (alias de la Store desactivado
-  y carpeta agregada al PATH de usuario).
+- Python 3.14, accesible como `python`.
 - Repo: github.com/LcvtaCode/lcvtacode (público). Cuenta activa en
   `gh`: LautaroLacivitaDev (dueña de la organización).
+- El autor no hizo los repasos de Git y JS: explicar ramas, PR,
+  `import`, funciones flecha y `async/await` cuando aparezcan.
 
 ## Bloqueos
 Ninguno.
