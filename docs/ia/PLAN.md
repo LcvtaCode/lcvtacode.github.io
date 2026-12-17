@@ -8,7 +8,7 @@ con 👉.
 **Objetivo:** tener las herramientas listas y saber usarlas lo justo.
 
 - [x] Instalar Node.js, Python, Git, VS Code y Claude Code
-- [ ] Crear la cuenta y la organización `lcvtacode` en GitHub
+- [x] Crear la cuenta y la organización `lcvtacode` en GitHub
 - [ ] Hacer un tutorial corto de Git (commit, push, branch, pull request)
 - [ ] Repasar lo básico de JavaScript moderno: funciones flecha, `import`, `async/await`
 - [x] Crear los archivos de contexto: `CLAUDE.md`, `AGENTS.md` y `docs/ia/`

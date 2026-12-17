@@ -14,7 +14,8 @@ ciclo completo de sesión.
 - Node 24 LTS, npm 11. Usar npm, no yarn.
 - Python 3.14, accesible como `python` (alias de la Store desactivado
   y carpeta agregada al PATH de usuario).
-- Cuenta de GitHub activa en `gh`: lacivitaia.
+- Repo: github.com/LcvtaCode/lcvtacode (público). Cuenta activa en
+  `gh`: LautaroLacivitaDev (dueña de la organización).
 
 ## Bloqueos
 Ninguno.
