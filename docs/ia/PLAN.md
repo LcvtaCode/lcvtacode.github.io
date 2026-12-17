@@ -68,7 +68,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 **Objetivo:** que la app recuerde lo que hiciste.
 
 - [x] Progreso guardado en IndexedDB
-- [ ] Exportar e importar progreso en un archivo JSON
+- [x] Exportar e importar progreso en un archivo JSON
 - [ ] Repaso espaciado de los ejercicios fallados
 - [ ] Panel con temas fuertes, débiles y racha de días
 
