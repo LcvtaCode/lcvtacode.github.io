@@ -1,0 +1,50 @@
+# Revisa el contenido y los scripts de Python (BUG-017).
+# Corre en cada pull request y en cada push a main: un tema roto queda en
+# rojo antes de mergearse. No publica nada.
+name: Contenido
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Solo lectura. En pull requests desde forks GitHub tampoco da secretos, así
+# que ejecutar el código de los ejercicios no expone nada.
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # La mínima que pide CONTRIBUIR.md y la que usa el proyecto.
+        # Van entre comillas: sin ellas, YAML lee 3.10 como 3.1.
+        python: ["3.10", "3.14"]
+    name: Python ${{ matrix.python }}
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Python ${{ matrix.python }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Instalar dependencias (PyYAML, D-012)
+        run: python -m pip install -r requirements.txt
+
+      - name: Tests de los scripts
+        run: python -m unittest discover tests
+
+      - name: Validar la forma del contenido
+        run: python scripts/validar_contenido.py
+
+      - name: Verificar que el código del contenido dé bien
+        run: python scripts/verificar_ejercicios.py
+
+      - name: Generar el mapa (comprueba que se puede)
+        run: python scripts/generar_mapa.py

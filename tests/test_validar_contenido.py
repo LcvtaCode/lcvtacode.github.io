@@ -291,6 +291,89 @@ class TestEjercicios(ContenidoDePrueba):
         self.assertHayError("campo desconocido 'funcion'")
 
 
+class TestArreglosRonda3(ContenidoDePrueba):
+    """Casos que encontró la ronda 3 de QA (BUG-014 y BUG-018 a BUG-021)."""
+
+    def test_valores_que_no_son_texto_no_hacen_caer_el_validador(self):
+        # BUG-014: antes daban TypeError (unhashable) en vez de un error explicado.
+        casos = [
+            ("rama: algoritmos", "rama: [algoritmos]", "'rama' debe ser una de"),
+            ("nivel: principiante", "nivel: [principiante]", "'nivel' debe ser uno de"),
+        ]
+        for viejo, nuevo, esperado in casos:
+            with self.subTest(nuevo=nuevo):
+                self.escribir(
+                    "algoritmos/x/tema.yaml",
+                    TEMA_BASE.format(id="x", rama="algoritmos").replace(viejo, nuevo),
+                )
+                self.escribir("algoritmos/x/teoria.md", "Texto")
+                self.assertHayError(esperado)
+
+    def test_lenguajes_con_listas_adentro(self):
+        self.crear_tema("lenguajes", "listas", extra="lenguajes: [[python]]\n")
+        self.assertHayError("'lenguajes' debe ser una lista")
+
+    def test_tipo_y_lenguaje_de_ejercicio_que_no_son_texto(self):
+        self.crear_tema("lenguajes", "listas")
+        texto = (
+            EJERCICIO_PREDECIR.format(id="x")
+            .replace("tipo: predecir", "tipo: [predecir]")
+            .replace("lenguaje: python", "lenguaje: {a: 1}")
+        )
+        self.escribir("lenguajes/listas/ejercicios/01-x.yaml", texto)
+        errores = self.validar()
+        self.assertTrue(any("'tipo' debe ser uno de" in e for e in errores), errores)
+        self.assertTrue(any("'lenguaje' debe ser uno de" in e for e in errores), errores)
+
+    def test_sugiere_renombrar_tema_yml(self):
+        # BUG-018
+        self.escribir("lenguajes/listas/tema.yml", TEMA_BASE.format(id="listas", rama="lenguajes"))
+        self.escribir("lenguajes/listas/teoria.md", "Texto")
+        self.assertHayError("encontré tema.yml: renombralo a tema.yaml")
+
+    def test_sugiere_renombrar_teoria_mdx(self):
+        self.crear_tema("lenguajes", "listas", teoria=None)
+        self.escribir("lenguajes/listas/teoria.mdx", "Texto")
+        self.assertHayError("encontré teoria.mdx: renombralo a teoria.md")
+
+    def test_sugiere_renombrar_ejercicio_yml(self):
+        self.crear_tema("lenguajes", "listas")
+        self.escribir("lenguajes/listas/ejercicios/01-p.yml", EJERCICIO_PREDECIR.format(id="p"))
+        self.assertHayError("renombralo a 01-p.yaml")
+
+    def test_depender_de_si_mismo_se_avisa_una_vez(self):
+        # BUG-019
+        self.crear_tema("lenguajes", "listas", extra="depende_de: [listas]\n")
+        errores = self.validar()
+        self.assertEqual(len(errores), 1, errores)
+        self.assertIn("no puede depender de sí mismo", errores[0])
+
+    def test_ejercicios_como_archivo(self):
+        # BUG-020
+        self.crear_tema("lenguajes", "listas")
+        self.escribir("lenguajes/listas/ejercicios", "no soy una carpeta")
+        self.assertHayError("'ejercicios' tiene que ser una carpeta")
+
+    def test_errores_de_yaml_frecuentes_en_espanol(self):
+        # BUG-021
+        casos = [
+            ("depende_de:\n\t- bucles\n", "hay una tabulación"),
+            ("duracion_min: 20\nmotivo_extra: Ojo: esto\n", "poné ese texto entre comillas"),
+            ('titulo_extra: "sin cerrar\n', "falta cerrar unas comillas"),
+        ]
+        for extra, esperado in casos:
+            with self.subTest(esperado=esperado):
+                self.escribir("lenguajes/listas/tema.yaml", TEMA_BASE.format(id="listas", rama="lenguajes") + extra)
+                self.escribir("lenguajes/listas/teoria.md", "Texto")
+                self.assertHayError(esperado)
+
+    def test_pista_con_dos_puntos_sugiere_comillas(self):
+        self.crear_tema("lenguajes", "listas")
+        texto = EJERCICIO_PREDECIR.format(id="x") + "pistas:\n  - Ojo: esto\n"
+        self.escribir("lenguajes/listas/ejercicios/01-x.yaml", texto)
+        self.assertHayError("ponela entre comillas")
+
+
 class TestLineaDeComandos(unittest.TestCase):
     def test_carpeta_inexistente_devuelve_1(self):
         self.assertEqual(validar_contenido.main(["no/existe/esta/carpeta"]), 1)

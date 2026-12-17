@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: H1 cerrado. H2 en curso: esquema del contenido definido (D-011).
+Estado: H2 terminado (formato del contenido, scripts de Python y CI de contenido). Próximo: H3.
 Se actualiza al cerrar cada hito.
 
 ## Carpetas
@@ -26,6 +26,7 @@ lcvtacode/
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
+                           # contenido.yml: tests, validador y verificador (H2)
 ```
 
 ## Flujo de datos (previsto)

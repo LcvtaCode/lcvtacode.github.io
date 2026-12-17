@@ -93,6 +93,54 @@ class TestVerificarEjercicios(ContenidoDePrueba):
         self.assertEqual(codigo, 1)
         self.assertIn("NameError", texto)
 
+    def test_bucle_infinito_en_predecir_se_corta(self):
+        # BUG-015: antes el verificador quedaba colgado para siempre.
+        texto_yaml = EJERCICIO_PREDECIR.format(id="p").replace("  print(1)\n", "  while True:\n      pass\n")
+        self.escribir("lenguajes/listas/ejercicios/01-p.yaml", texto_yaml)
+        codigo, texto = self.correr_con_limite_corto()
+        self.assertEqual(codigo, 1)
+        self.assertIn("¿bucle infinito?", texto)
+
+    def test_bug_con_bucle_infinito_en_el_codigo_inicial_es_valido(self):
+        # El bucle infinito es el bug a arreglar: cuenta como "no pasa".
+        texto_yaml = (
+            EJERCICIO_IMPLEMENTAR.format(id="b")
+            .replace("tipo: implementar", "tipo: bug")
+            .replace("      pass", "      while True:\n          pass")
+        )
+        self.escribir("lenguajes/listas/ejercicios/01-b.yaml", texto_yaml)
+        codigo, texto = self.correr_con_limite_corto()
+        self.assertEqual(codigo, 0, texto)
+        self.assertIn("bucle infinito", texto)
+
+    def test_input_no_esta_disponible(self):
+        # BUG-016: el editor del sitio no soporta input() (D-007).
+        texto_yaml = EJERCICIO_PREDECIR.format(id="p").replace("  print(1)\n", "  print(input())\n")
+        self.escribir("lenguajes/listas/ejercicios/01-p.yaml", texto_yaml)
+        codigo, texto = self.correr()
+        self.assertEqual(codigo, 1)
+        self.assertIn("input() no está disponible", texto)
+
+    def test_error_en_teoria_sugiere_pycon(self):
+        # BUG-022: los errores a propósito van en ```pycon o ```text.
+        self.crear_tema(
+            "lenguajes",
+            "bucles",
+            teoria="```pycon\n>>> [1][4]\nIndexError\n```\n\n```python\nprint([1][4])\n```\n",
+        )
+        codigo, texto = self.correr("bucles")
+        self.assertEqual(codigo, 1)
+        self.assertIn("el bloque 1 falla", texto)  # el ```pycon no cuenta
+        self.assertIn("```pycon", texto)
+
+    def correr_con_limite_corto(self):
+        limite_original = verificar_ejercicios.LIMITE_SEGUNDOS
+        verificar_ejercicios.LIMITE_SEGUNDOS = 1
+        try:
+            return self.correr()
+        finally:
+            verificar_ejercicios.LIMITE_SEGUNDOS = limite_original
+
     def test_tema_inexistente(self):
         codigo, texto = self.correr("no-existe")
         self.assertEqual(codigo, 1)

@@ -102,6 +102,9 @@ Algunas pautas:
   detalles.
 - Usá ejemplos de código chicos que se puedan copiar y correr. Si un
   comentario dice lo que imprime una línea, verificá que sea cierto.
+- Los bloques ```python se ejecutan al verificar. Si querés mostrar un
+  error a propósito (por ejemplo, un `IndexError`), ponelo en un bloque
+  ```pycon (como en la consola, con `>>>`) o ```text, que no se ejecutan.
 - Si el tema existe en varios lenguajes, cerrá con una sección "Lo mismo en
   otros lenguajes".
 
@@ -187,6 +190,9 @@ Cuidados:
 
 Las dos cosas las comprueba `scripts/verificar_ejercicios.py` (paso 5).
 - Incluí casos borde en las pruebas (lista vacía, cero, negativos).
+- No uses `input()`: el editor del sitio todavía no lo soporta. Los datos
+  van en el código o como argumentos de la función.
+- Si un texto tiene ": " (por ejemplo, una pista), ponelo entre comillas.
 
 ### 5. Validar y verificar
 

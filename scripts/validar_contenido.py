@@ -90,6 +90,27 @@ CargadorEstricto.add_constructor(
 )
 
 
+# Errores de sintaxis frecuentes al escribir contenido, con su arreglo.
+# El resto se muestra tal cual lo da PyYAML (en inglés).
+ERRORES_YAML_FRECUENTES = [
+    ("found character '\\t'",
+     "hay una tabulación; en YAML se indenta solo con espacios"),
+    ("mapping values are not allowed here",
+     "hay un ': ' dentro de un texto sin comillas; poné ese texto entre comillas"),
+    ("found unexpected end of stream",
+     "falta cerrar unas comillas"),
+    ("expected ',' or ']'",
+     "falta cerrar un corchete ]"),
+]
+
+
+def traducir_error_yaml(problema):
+    for original, explicacion in ERRORES_YAML_FRECUENTES:
+        if original in problema:
+            return explicacion
+    return problema
+
+
 def leer_yaml(ruta, errores):
     """Devuelve el contenido de un YAML como dict, o None si no se pudo leer."""
     try:
@@ -103,7 +124,7 @@ def leer_yaml(ruta, errores):
         marca = getattr(error, "problem_mark", None)
         linea = f" (línea {marca.line + 1})" if marca else ""
         problema = getattr(error, "problem", None) or str(error)
-        errores.agregar(ruta, f"YAML inválido{linea}: {problema}")
+        errores.agregar(ruta, f"YAML inválido{linea}: {traducir_error_yaml(problema)}")
         return None
     if not isinstance(datos, dict):
         errores.agregar(ruta, "debe contener campos (clave: valor), no una lista ni un texto suelto")
@@ -155,6 +176,15 @@ def lista_ordenada(conjunto):
     return ", ".join(sorted(conjunto))
 
 
+def es_uno_de(valor, opciones):
+    """True si valor es un texto de la lista de opciones.
+
+    Comprueba el tipo primero: una lista o un mapa no se pueden buscar en un
+    conjunto y harían caer el validador con un TypeError.
+    """
+    return isinstance(valor, str) and valor in opciones
+
+
 # ---------------------------------------------------------------------------
 # Validación de un tema
 # ---------------------------------------------------------------------------
@@ -176,12 +206,12 @@ def validar_tema(carpeta, datos, ruta, errores, carpeta_componentes):
 
     rama = datos.get("rama")
     if "rama" in datos:
-        if rama not in RAMAS:
+        if not es_uno_de(rama, RAMAS):
             errores.agregar(ruta, f"'rama' debe ser una de: {lista_ordenada(RAMAS)} (vale {rama!r})")
         elif rama != carpeta.parent.name:
             errores.agregar(ruta, f"'rama' ({rama}) no coincide con la carpeta donde está ({carpeta.parent.name})")
 
-    if "nivel" in datos and datos["nivel"] not in NIVELES:
+    if "nivel" in datos and not es_uno_de(datos["nivel"], NIVELES):
         errores.agregar(ruta, f"'nivel' debe ser uno de: {lista_ordenada(NIVELES)} (vale {datos['nivel']!r})")
 
     duracion = datos.get("duracion_min")
@@ -217,7 +247,7 @@ def validar_tema(carpeta, datos, ruta, errores, carpeta_componentes):
         puentes.append(puente["tema"])
 
     lenguajes = datos.get("lenguajes", [])
-    if not isinstance(lenguajes, list) or not set(lenguajes) <= LENGUAJES:
+    if not isinstance(lenguajes, list) or not all(es_uno_de(l, LENGUAJES) for l in lenguajes):
         errores.agregar(ruta, f"'lenguajes' debe ser una lista con valores de: {lista_ordenada(LENGUAJES)}")
 
     if "visualizador" in datos:
@@ -238,7 +268,11 @@ def validar_tema(carpeta, datos, ruta, errores, carpeta_componentes):
 def validar_teoria(carpeta, errores):
     ruta = carpeta / "teoria.md"
     if not ruta.is_file():
-        errores.agregar(ruta, "falta el archivo de teoría")
+        parecidos = [p.name for p in carpeta.glob("teoria.*") if p.is_file()]
+        if parecidos:
+            errores.agregar(ruta, f"falta el archivo de teoría; encontré {parecidos[0]}: renombralo a teoria.md")
+        else:
+            errores.agregar(ruta, "falta el archivo de teoría")
         return
     try:
         texto = ruta.read_text(encoding="utf-8")
@@ -258,6 +292,9 @@ def validar_teoria(carpeta, errores):
 def validar_ejercicios(carpeta, errores, ids_ejercicios):
     """Revisa los ejercicios de un tema. Devuelve cuántos archivos encontró."""
     carpeta_ejercicios = carpeta / "ejercicios"
+    if carpeta_ejercicios.exists() and not carpeta_ejercicios.is_dir():
+        errores.agregar(carpeta_ejercicios, "'ejercicios' tiene que ser una carpeta, no un archivo")
+        return 0
     if not carpeta_ejercicios.is_dir():
         return 0
 
@@ -266,7 +303,10 @@ def validar_ejercicios(carpeta, errores, ids_ejercicios):
     for ruta in sorted(carpeta_ejercicios.iterdir()):
         coincidencia = PATRON_ARCHIVO_EJERCICIO.match(ruta.name)
         if not ruta.is_file() or not coincidencia:
-            errores.agregar(ruta, "los ejercicios se llaman NN-nombre.yaml (por ejemplo 01-predecir.yaml)")
+            mensaje = "los ejercicios se llaman NN-nombre.yaml (por ejemplo 01-predecir.yaml)"
+            if ruta.suffix == ".yml":
+                mensaje += f"; renombralo a {ruta.stem}.yaml"
+            errores.agregar(ruta, mensaje)
             continue
         numero = coincidencia.group(1)
         if numero in numeros_vistos:
@@ -282,7 +322,7 @@ def validar_ejercicios(carpeta, errores, ids_ejercicios):
 
 def validar_ejercicio(datos, ruta, errores, ids_ejercicios):
     tipo = datos.get("tipo")
-    if tipo in CAMPOS_EJERCICIO_POR_TIPO:
+    if es_uno_de(tipo, CAMPOS_EJERCICIO_POR_TIPO):
         esquema = {**CAMPOS_EJERCICIO_COMUNES, **CAMPOS_EJERCICIO_POR_TIPO[tipo]}
     else:
         if "tipo" in datos:
@@ -303,7 +343,7 @@ def validar_ejercicio(datos, ruta, errores, ids_ejercicios):
             ids_ejercicios[ejercicio_id] = errores.relativa(ruta)
 
     for campo in ("lenguaje", "lenguaje_origen"):
-        if campo in datos and datos[campo] not in LENGUAJES:
+        if campo in datos and not es_uno_de(datos[campo], LENGUAJES):
             errores.agregar(ruta, f"'{campo}' debe ser uno de: {lista_ordenada(LENGUAJES)} (vale {datos[campo]!r})")
     if tipo == "traducir" and datos.get("lenguaje_origen") == datos.get("lenguaje"):
         errores.agregar(ruta, "en 'traducir', 'lenguaje_origen' tiene que ser distinto de 'lenguaje'")
@@ -333,7 +373,10 @@ def validar_ejercicio(datos, ruta, errores, ids_ejercicios):
                     errores.agregar(ruta, f"en la prueba {i}, 'entrada' es la lista de argumentos (usá [] si no hay)")
 
     if "pistas" in datos and not es_lista_de_textos(datos["pistas"]):
-        errores.agregar(ruta, "'pistas' debe ser una lista de textos")
+        errores.agregar(
+            ruta,
+            "'pistas' debe ser una lista de textos (si una pista tiene ': ', ponela entre comillas)",
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -385,8 +428,8 @@ def buscar_ciclos(temas):
         estado[tema_id] = EN_CURSO
         camino.append(tema_id)
         for siguiente in temas[tema_id]["depende_de"]:
-            if siguiente not in temas:
-                continue  # ya se avisó como dependencia inexistente
+            if siguiente not in temas or siguiente == tema_id:
+                continue  # ya se avisó (dependencia inexistente o a sí mismo)
             if estado[siguiente] == EN_CURSO:
                 ciclo = camino[camino.index(siguiente):]
                 # Se rota para empezar por el menor id: así no se repite el mismo ciclo.
@@ -427,7 +470,10 @@ def validar(raiz, carpeta_componentes=None):
         for carpeta in sorted(p for p in carpeta_rama.iterdir() if p.is_dir()):
             ruta = carpeta / "tema.yaml"
             if not ruta.is_file():
-                errores.agregar(carpeta, "cada tema necesita un tema.yaml")
+                if (carpeta / "tema.yml").is_file():
+                    errores.agregar(carpeta, "encontré tema.yml: renombralo a tema.yaml")
+                else:
+                    errores.agregar(carpeta, "cada tema necesita un tema.yaml")
                 continue
             datos = leer_yaml(ruta, errores)
             validar_teoria(carpeta, errores)

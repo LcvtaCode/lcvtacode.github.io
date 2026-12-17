@@ -8,6 +8,10 @@ Para los ejercicios en Python comprueba que:
   las pruebas (si no, no hay nada que resolver).
 Además ejecuta, en orden, los bloques ```python de cada teoria.md.
 
+Cada ejecución corre en un subproceso con un límite de tiempo (un bucle
+infinito no cuelga el verificador) y sin input(), igual que en el editor
+del sitio (D-007).
+
 Uso (desde la raíz del repo):
     python scripts/verificar_ejercicios.py              # todo content/
     python scripts/verificar_ejercicios.py recursion    # un tema
@@ -18,9 +22,9 @@ fuentes desconocidas, porque ejecuta su código.
 """
 
 import argparse
-import contextlib
-import io
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,30 +33,84 @@ import yaml
 RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 
 
-def ejecutar_con_salida(codigo, espacio):
-    """Ejecuta código y devuelve lo que imprimió."""
-    salida = io.StringIO()
+# Segundos que puede tardar cada ejecución antes de cortarla (BUG-015).
+LIMITE_SEGUNDOS = 5
+
+# Programa que corre en un subproceso aparte, para poder cortarlo si se cuelga.
+# Recibe por la entrada estándar un JSON con los bloques de código y, si hay,
+# la función y las pruebas; devuelve otro JSON con lo que pasó.
+EJECUTOR = r"""
+import builtins, contextlib, io, json, sys
+
+datos = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+sys.stdin = io.StringIO("")
+
+
+def sin_input(*args, **kwargs):
+    # El editor del sitio no soporta input() (D-007): el contenido tampoco.
+    raise RuntimeError("input() no está disponible en el editor del sitio (D-007)")
+
+
+builtins.input = sin_input
+resultado = {}
+espacio = {"__name__": "__main__"}
+salida = io.StringIO()
+try:
     with contextlib.redirect_stdout(salida):
-        exec(codigo, espacio)
-    return salida.getvalue()
+        for numero, bloque in enumerate(datos["bloques"], start=1):
+            resultado["bloque"] = numero
+            exec(bloque, espacio)
+    resultado["salida"] = salida.getvalue()
+    if datos.get("funcion"):
+        funcion = espacio[datos["funcion"]]
+        pruebas = []
+        for prueba in datos["pruebas"]:
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    pruebas.append(funcion(*prueba["entrada"]) == prueba["salida"])
+            except Exception:
+                pruebas.append(False)
+        resultado["pruebas"] = pruebas
+except Exception as error:
+    resultado["error"] = f"{type(error).__name__}: {error}"
+sys.__stdout__.write(json.dumps(resultado))
+"""
+
+
+def ejecutar(bloques, funcion=None, pruebas=None):
+    """Corre los bloques en un subproceso con límite de tiempo.
+
+    Devuelve un dict con "salida" y, si se pidió, "pruebas" (lista de
+    True/False); o con "error" si el código falló; o con "tiempo" si se cortó.
+    """
+    datos = json.dumps({"bloques": bloques, "funcion": funcion, "pruebas": pruebas or []})
+    try:
+        proceso = subprocess.run(
+            [sys.executable, "-I", "-c", EJECUTOR],
+            input=datos.encode("utf-8"),
+            capture_output=True,
+            timeout=LIMITE_SEGUNDOS,
+        )
+    except subprocess.TimeoutExpired:
+        return {"tiempo": True}
+    try:
+        return json.loads(proceso.stdout.decode("utf-8"))
+    except ValueError:
+        return {"error": "el código terminó el proceso sin dar un resultado"}
+
+
+def describir_corte():
+    return f"tardó más de {LIMITE_SEGUNDOS} s (¿bucle infinito?)"
 
 
 def resultados_de_pruebas(codigo, ejercicio):
-    """Lista de True/False por prueba, o un texto si el código falla al cargar."""
-    espacio = {}
-    try:
-        ejecutar_con_salida(codigo, espacio)
-        funcion = espacio[ejercicio["funcion"]]
-    except Exception as error:
-        return f"{type(error).__name__}: {error}"
-    resultados = []
-    for prueba in ejercicio["pruebas"]:
-        try:
-            with contextlib.redirect_stdout(io.StringIO()):
-                resultados.append(funcion(*prueba["entrada"]) == prueba["salida"])
-        except Exception:
-            resultados.append(False)
-    return resultados
+    """Lista de True/False por prueba, o un texto si el código falla o se cuelga."""
+    resultado = ejecutar([codigo], ejercicio["funcion"], ejercicio["pruebas"])
+    if resultado.get("tiempo"):
+        return describir_corte()
+    if "error" in resultado:
+        return resultado["error"]
+    return resultado["pruebas"]
 
 
 def verificar_ejercicio(ruta):
@@ -62,21 +120,26 @@ def verificar_ejercicio(ruta):
         return True, f"se saltea: lenguaje {ejercicio.get('lenguaje')}"
 
     if ejercicio["tipo"] == "predecir":
-        try:
-            salida = ejecutar_con_salida(ejercicio["codigo"], {})
-        except Exception as error:
-            return False, f"el código falla: {type(error).__name__}: {error}"
+        resultado = ejecutar([ejercicio["codigo"]])
+        if resultado.get("tiempo"):
+            return False, f"el código {describir_corte()}"
+        if "error" in resultado:
+            return False, f"el código falla: {resultado['error']}"
+        salida = resultado["salida"]
         if salida == ejercicio["salida_esperada"]:
             return True, "la salida coincide"
         return False, f"imprime {salida!r}, se esperaba {ejercicio['salida_esperada']!r}"
 
+    todas_bien = [True] * len(ejercicio["pruebas"])
     solucion = resultados_de_pruebas(ejercicio["solucion"], ejercicio)
-    if solucion != [True] * len(ejercicio["pruebas"]):
+    if solucion != todas_bien:
         return False, f"la solución no pasa las pruebas: {solucion}"
     if ejercicio["tipo"] == "traducir":
         return True, "la solución pasa todas las pruebas"
+    # Un código inicial que falla, se cuelga o no pasa alguna prueba está bien:
+    # justamente es lo que hay que arreglar.
     inicial = resultados_de_pruebas(ejercicio["codigo_inicial"], ejercicio)
-    if inicial == [True] * len(ejercicio["pruebas"]):
+    if inicial == todas_bien:
         return False, "el código inicial ya pasa todas las pruebas: no hay nada que resolver"
     return True, f"la solución pasa todo; el código inicial falla ({inicial})"
 
@@ -86,12 +149,14 @@ def verificar_teoria(ruta):
     bloques = re.findall(r"```python\n(.*?)```", ruta.read_text(encoding="utf-8"), re.S)
     if not bloques:
         return True, "sin bloques de Python"
-    espacio = {}
-    for numero, bloque in enumerate(bloques, start=1):
-        try:
-            ejecutar_con_salida(bloque, espacio)
-        except Exception as error:
-            return False, f"el bloque {numero} falla: {type(error).__name__}: {error}"
+    resultado = ejecutar(bloques)
+    if resultado.get("tiempo"):
+        return False, f"los bloques de Python {describir_corte()}"
+    if "error" in resultado:
+        return False, (
+            f"el bloque {resultado['bloque']} falla: {resultado['error']} "
+            "(si el error es a propósito, usá un bloque ```pycon o ```text)"
+        )
     return True, f"{len(bloques)} bloque(s) corren sin errores"
 
 
