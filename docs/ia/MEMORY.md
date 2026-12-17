@@ -1,18 +1,17 @@
 # Memoria (se reescribe en cada sesión)
 
-Actualizado: 2026-12-17 · Hito actual: H4
+Actualizado: 2026-12-17 · Hito actual: H5
 
 ## Último realizado (máx. 50 palabras)
-H4 completo en la rama `h4-teoria-ejercicios`: página de tema con
-pestañas desde `content/`, comparador Python/JS/C, ejercicios corregidos
-en el navegador con Pyodide, pistas y solución en `ayuda.json` (D-023) y
-skill `/nuevo-ejercicio`. QA rondas 7 y 8: 1 defecto corregido y
-verificado. PR de H4 abierto.
+H4 completo y mergeado (PR #4): página de tema con pestañas desde
+`content/`, comparador Python/JS/C, ejercicios corregidos en el navegador
+con Pyodide, pistas y solución en `ayuda.json` (D-023) y skill
+`/nuevo-ejercicio`. QA rondas 7 y 8: 1 defecto corregido. Deploy en verde
+y probado en producción.
 
 ## Próximo paso
-Que el autor apruebe H4 y mergee el PR; revisar que el deploy salga en
-verde. Después, mover 👉 a H5 y proponer cómo guardar el progreso de los
-ejercicios en IndexedDB (base `lcvtacode`, D-018).
+Con aprobación del autor, mover 👉 a H5 y proponer cómo guardar el
+progreso de los ejercicios en IndexedDB (base `lcvtacode`, D-018).
 
 ## Info clave vigente
 - Node 24 LTS, npm 11. Usar npm, no yarn.

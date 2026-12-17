@@ -52,7 +52,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 **Skills:** `frontend-design`, `webapp-testing`.
 **Listo cuando:** elegís 3 temas y la app te arma la ruta con sus requisitos previos.
 
-## 👉 H4. Teoría, comparador y ejercicios
+## ✅ H4. Teoría, comparador y ejercicios (cerrado 2026-12-17)
 **Objetivo:** que se pueda estudiar y practicar de verdad.
 
 - [x] Página de tema con pestañas Teoría, Visualizador y Práctica
@@ -64,7 +64,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 **Skills:** crear `/nuevo-ejercicio`; `webapp-testing`.
 **Listo cuando:** resolvés un ejercicio, fallás un caso y la app te dice exactamente cuál.
 
-## H5. Progreso y repaso
+## 👉 H5. Progreso y repaso
 **Objetivo:** que la app recuerde lo que hiciste.
 
 - [ ] Progreso guardado en IndexedDB
