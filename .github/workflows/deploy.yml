@@ -34,7 +34,18 @@ jobs:
       - name: Instalar dependencias exactas (package-lock.json)
         run: npm ci
 
-      # Incluye el paso "prebuild", que copia Pyodide a public/pyodide/.
+      # El mapa se genera con Python en el "prebuild" (D-016).
+      - name: Instalar Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Instalar dependencias de Python (PyYAML, D-012)
+        run: python -m pip install -r requirements.txt
+
+      # Incluye el paso "prebuild": copia Pyodide a public/pyodide/ y genera
+      # src/generated/mapa.json (falla si el contenido tiene errores).
       - name: Construir el sitio
         run: npm run build
 

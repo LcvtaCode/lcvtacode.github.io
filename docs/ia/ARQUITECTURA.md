@@ -14,16 +14,18 @@ lcvtacode/
     <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml   # ver "Formato del contenido"
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
     copiar-pyodide.mjs     # (H1) copia Pyodide a public/pyodide/ antes de dev/build
+    generar-mapa.mjs       # (H3) busca Python y corre generar_mapa.py antes de dev/build (D-016)
     validar_contenido.py   # (H2) revisa content/ contra el esquema (D-011, D-012)
     generar_mapa.py        # (H2) valida y escribe src/generated/mapa.json (D-013)
     verificar_ejercicios.py # (H2) ejecuta el código del contenido: ¿da bien?
   tests/                   # (H2) tests de los scripts de Python (unittest)
   requirements.txt         # (H2) dependencias de Python: PyYAML
   src/                     # (H1) sitio Astro + Starlight
-    content/docs/          # páginas de Starlight (teoría, por ahora)
+    content/docs/          # páginas de Starlight: teoría y mapa.mdx (/mapa/, H3)
     generated/             # (H2) mapa.json generado por scripts/; no se sube
-    components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, mapa)
-    lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación
+    components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, MapaEstudio)
+    lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación,
+                           # mapa.js (niveles y posiciones de los temas, H3)
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
                            # contenido.yml: tests, validador y verificador (H2)

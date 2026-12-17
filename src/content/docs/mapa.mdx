@@ -1,0 +1,30 @@
+---
+title: Mapa de estudio
+description: Todos los temas de LcvtaCode y qué conviene saber antes de cada uno.
+---
+
+import MapaEstudio from '../../components/MapaEstudio.svelte';
+import mapa from '../../generated/mapa.json';
+
+export const nombreDeRama = Object.fromEntries(mapa.ramas.map((rama) => [rama.id, rama.nombre]));
+export const tituloDe = Object.fromEntries(mapa.temas.map((tema) => [tema.id, tema.titulo]));
+
+Cada punto es un tema y su color indica la rama. Las flechas van de lo que
+conviene saber antes hacia el tema que lo usa. Podés acercar, alejar y
+arrastrar el mapa.
+
+<MapaEstudio client:only="svelte" mapa={mapa} />
+
+## Todos los temas
+
+<ul>
+  {mapa.temas.map((tema) => (
+    <li>
+      <strong>{tema.titulo}</strong> ({nombreDeRama[tema.rama]}, {tema.nivel}, {tema.duracion_min} min).{' '}
+      {tema.descripcion}
+      {tema.depende_de.length > 0 && (
+        <> Conviene saber antes: {tema.depende_de.map((id) => tituloDe[id]).join(', ')}.</>
+      )}
+    </li>
+  ))}
+</ul>

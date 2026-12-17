@@ -181,6 +181,31 @@ Formato: contexto, opciones, decisión y consecuencias.
   secretos ni permisos de escritura. El deploy no depende de este workflow:
   conviene exigir el check "Contenido" en la protección de `main`.
 
+## D-016 · 2026-12-17 · El mapa se genera con Python antes de `dev` y `build`
+- Contexto: casilla 1 de H3. El mapa importa `src/generated/mapa.json`,
+  que no se sube al repo (D-013).
+- Opciones: **generarlo con Python antes de `dev` y `build`**; subir el
+  JSON al repo (puede quedar desactualizado, contradice D-013); reescribir el
+  generador en Node (duplica el validador, D-011).
+- Decisión: `scripts/generar-mapa.mjs` busca Python (`python`, `python3` o
+  `py`) y corre `scripts/generar_mapa.py`; va en `predev` y `prebuild`.
+  `deploy.yml` instala Python 3.14 y PyYAML antes de construir.
+- Consecuencias: para ver el sitio hacen falta Python 3.10+ y PyYAML además
+  de Node. Si el contenido tiene errores, el deploy falla en vez de publicar
+  un mapa roto.
+
+## D-017 · 2026-12-17 · Cytoscape.js para dibujar el mapa
+- Contexto: casilla 1 de H3. El mapa necesita nodos, flechas, zoom, arrastre
+  y clics, y va a crecer a decenas de temas.
+- Opciones: **Cytoscape.js con su layout `breadthfirst`** (MIT, sin plugins);
+  Cytoscape + `cytoscape-dagre` (mejor acomodo, una dependencia más); SVG
+  propio en Svelte (cero dependencias, pero zoom y acomodo a mano).
+- Decisión: `cytoscape` solo, cargado únicamente en la página `/mapa/`
+  (`client:only`). La página también lista los temas en HTML, para lectores
+  de pantalla y buscadores, porque el grafo se dibuja en un `<canvas>`.
+- Consecuencias: unos 110 KB comprimidos más, solo en esa página. Si con
+  más temas el acomodo no alcanza, sumar `cytoscape-dagre` en otra decisión.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.
