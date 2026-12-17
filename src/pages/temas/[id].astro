@@ -1,10 +1,11 @@
 ---
 // Página de cada tema, armada desde content/ (D-020): una por carpeta con tema.yaml.
-// Pestañas: Teoría (teoria.md + editor), Visualizador y Práctica (ejercicios).
+// Pestañas: Teoría (teoria.md, comparador y editor), Visualizador y Práctica (ejercicios).
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { getCollection, getEntry, render } from 'astro:content';
 import AnimacionBusquedaBinaria from '../../components/AnimacionBusquedaBinaria.svelte';
+import Comparador from '../../components/Comparador.astro';
 import EditorPython from '../../components/EditorPython.svelte';
 import { NOMBRES_DE_LENGUAJE } from '../../lib/mapa.js';
 import { NOMBRES_DE_TIPO, primerBloque } from '../../lib/temas.js';
@@ -25,6 +26,10 @@ const teoria = await getEntry('teorias', tema.id);
 if (!teoria) throw new Error(`El tema "${tema.id}" no tiene teoria.md`);
 const { Content: Teoria } = await render(teoria);
 const ejemplo = primerBloque(teoria.body ?? '');
+
+// Comparación entre lenguajes (opcional, D-021).
+// Se busca en la lista: getEntry avisa en el build por cada tema que no tiene una.
+const comparacion = (await getCollection('comparaciones')).find((c) => c.id === tema.id);
 
 const nombreVisualizador = datos.visualizador ?? null;
 if (nombreVisualizador && !(nombreVisualizador in VISUALIZADORES)) {
@@ -80,6 +85,16 @@ const ejercicios = (await getCollection('ejercicios'))
     <Tabs>
       <TabItem label="Teoría" icon="open-book">
         <Teoria />
+        {comparacion && (
+          <>
+            <h2 id="comparar">Comparar lenguajes</h2>
+            <p>
+              El mismo programa en distintos lenguajes. Elegí qué lenguaje ver en cada columna y
+              ejecutá Python o JavaScript para comprobar la salida.
+            </p>
+            <Comparador ejemplos={comparacion.data.ejemplos} lenguajes={datos.lenguajes ?? []} />
+          </>
+        )}
         {ejemplo && (
           <>
             <h2 id="probalo">Probalo en Python</h2>

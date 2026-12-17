@@ -1,6 +1,6 @@
 // Colecciones de contenido.
 // - docs: páginas de Starlight (inicio y mapa) en src/content/docs/.
-// - temas, teorias y ejercicios: la fuente única de cada tema en content/ (D-020).
+// - temas, teorias, comparaciones y ejercicios: la fuente única de cada tema en content/ (D-020).
 //   No llevan esquema de Astro: el contenido ya lo revisa scripts/validar_contenido.py,
 //   que corre antes de dev y build (D-016).
 import { defineCollection } from 'astro:content';
@@ -19,6 +19,9 @@ export const collections = {
   }),
   teorias: defineCollection({
     loader: glob({ base: './content', pattern: '*/*/teoria.md', generateId: porTema }),
+  }),
+  comparaciones: defineCollection({
+    loader: glob({ base: './content', pattern: '*/*/comparacion.yaml', generateId: porTema }),
   }),
   ejercicios: defineCollection({
     // Id del ejercicio: el de su YAML (únicos en todo el contenido, lo revisa el validador).

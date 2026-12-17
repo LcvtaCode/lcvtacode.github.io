@@ -1,0 +1,238 @@
+---
+// Comparador de lenguajes (D-021): cada ejemplo de comparacion.yaml en dos
+// columnas, cada una con su selector de lenguaje. Python y JavaScript se
+// ejecutan en el navegador; C muestra la salida que da al compilarlo.
+// Es .astro (no Svelte) para resaltar el código con Expressive Code al construir.
+import { Code } from '@astrojs/starlight/components';
+import { NOMBRES_DE_LENGUAJE } from '../lib/mapa.js';
+import { LENGUAJES_EJECUTABLES } from '../lib/ejecutar-codigo.js';
+
+interface Ejemplo {
+  titulo: string;
+  explicacion?: string;
+  salida: string;
+  [lenguaje: string]: string | undefined;
+}
+interface Props {
+  ejemplos: Ejemplo[];
+  lenguajes: string[]; // los del tema, en el orden en que se ofrecen
+}
+
+const { ejemplos, lenguajes } = Astro.props;
+// Columnas por defecto: los dos primeros lenguajes del tema (Python y JavaScript si están).
+const ORDEN = ['python', 'javascript', 'c'];
+const disponibles = ORDEN.filter((l) => lenguajes.includes(l));
+const iniciales = [disponibles[0], disponibles[1] ?? disponibles[0]];
+const nombre = (l: string) => NOMBRES_DE_LENGUAJE[l as keyof typeof NOMBRES_DE_LENGUAJE] ?? l;
+---
+
+{ejemplos.map((ejemplo, i) => (
+  <section class="ejemplo" aria-labelledby={`comparar-${i}`}>
+    <h3 id={`comparar-${i}`}>{ejemplo.titulo}</h3>
+    {ejemplo.explicacion && <p>{ejemplo.explicacion}</p>}
+    <div class="columnas not-content" data-pagefind-ignore>
+      {iniciales.map((inicial, columna) => (
+        <div class="columna" data-columna data-salida-esperada={ejemplo.salida}>
+          <label class="selector">
+            <span>{columna === 0 ? 'Izquierda' : 'Derecha'}:</span>
+            <select data-selector aria-label={`Lenguaje de la columna ${columna === 0 ? 'izquierda' : 'derecha'}`}>
+              {disponibles.map((l) => (
+                <option value={l} selected={l === inicial}>{nombre(l)}</option>
+              ))}
+            </select>
+          </label>
+          {disponibles.map((l) => (
+            <div data-codigo={l} data-fuente={ejemplo[l]?.trimEnd()} hidden={l !== inicial}>
+              <Code code={ejemplo[l]?.trimEnd() ?? ''} lang={l} />
+            </div>
+          ))}
+          <div class="barra">
+            <button type="button" class="ejecutar" data-ejecutar hidden={!LENGUAJES_EJECUTABLES.includes(inicial)}>
+              ▶&#xFE0E; Ejecutar
+            </button>
+            <span class="estado" data-estado aria-live="polite">
+              {!LENGUAJES_EJECUTABLES.includes(inicial) && 'C no se ejecuta en el navegador: esta es la salida al compilarlo.'}
+            </span>
+          </div>
+          <div class="salida">
+            <span class="rotulo" data-rotulo>Salida esperada</span>
+            <pre data-salida>{ejemplo.salida}</pre>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+))}
+
+<script>
+  import { ejecutarCodigo, LENGUAJES_EJECUTABLES } from '../lib/ejecutar-codigo.js';
+
+  const MAX_CARACTERES = 20000; // como el editor: si imprime de más, se ven las últimas líneas
+  const AVISO_C = 'C no se ejecuta en el navegador: esta es la salida al compilarlo.';
+
+  for (const columna of document.querySelectorAll<HTMLElement>('[data-columna]')) {
+    const selector = columna.querySelector<HTMLSelectElement>('[data-selector]')!;
+    const boton = columna.querySelector<HTMLButtonElement>('[data-ejecutar]')!;
+    const estado = columna.querySelector<HTMLElement>('[data-estado]')!;
+    const rotulo = columna.querySelector<HTMLElement>('[data-rotulo]')!;
+    const salida = columna.querySelector<HTMLElement>('[data-salida]')!;
+    const esperada = columna.dataset.salidaEsperada ?? '';
+    let ejecutando = false;
+
+    // Vuelve a mostrar la salida esperada del ejemplo (al cargar o al cambiar de lenguaje).
+    function mostrarEsperada(lenguaje: string) {
+      rotulo.textContent = 'Salida esperada';
+      salida.replaceChildren(esperada);
+      const ejecutable = LENGUAJES_EJECUTABLES.includes(lenguaje);
+      boton.hidden = !ejecutable;
+      estado.textContent = ejecutable ? '' : AVISO_C;
+    }
+
+    selector.addEventListener('change', () => {
+      for (const bloque of columna.querySelectorAll<HTMLElement>('[data-codigo]')) {
+        bloque.hidden = bloque.dataset.codigo !== selector.value;
+      }
+      if (!ejecutando) mostrarEsperada(selector.value);
+    });
+
+    boton.addEventListener('click', async () => {
+      if (ejecutando) return;
+      const lenguaje = selector.value;
+      const codigo = columna.querySelector<HTMLElement>(`[data-codigo="${lenguaje}"]`)?.dataset.fuente ?? '';
+      ejecutando = true;
+      boton.disabled = true;
+      selector.disabled = true;
+      rotulo.textContent = 'Salida';
+      salida.replaceChildren();
+      let total = 0;
+
+      await ejecutarCodigo(lenguaje, codigo, {
+        alEstado: (nuevo) => {
+          estado.textContent = nuevo === 'cargando' ? 'Cargando Python (solo la primera vez)…' : 'Ejecutando…';
+        },
+        alSalida: (partes) => {
+          for (const parte of partes) {
+            const span = document.createElement('span');
+            span.textContent = parte.texto;
+            if (parte.esError) span.className = 'error';
+            salida.append(span);
+            total += parte.texto.length;
+          }
+          // Si se pasa del máximo, descarta lo más viejo.
+          while (total > MAX_CARACTERES && salida.firstChild) {
+            total -= salida.firstChild.textContent?.length ?? 0;
+            salida.firstChild.remove();
+          }
+        },
+      });
+
+      if (!salida.textContent) {
+        salida.append(Object.assign(document.createElement('span'), {
+          className: 'vacio',
+          textContent: '(El programa terminó sin imprimir nada.)',
+        }));
+      }
+      // Compara con la salida esperada, como hace el verificador.
+      estado.textContent = salida.textContent === esperada ? '✓ Da la salida esperada.' : '';
+      ejecutando = false;
+      boton.disabled = false;
+      selector.disabled = false;
+    });
+  }
+</script>
+
+<style>
+  .ejemplo + .ejemplo {
+    margin-top: 2rem;
+  }
+  .columnas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .columna {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0; /* deja que el código haga scroll en vez de ensanchar la columna */
+  }
+  .selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--sl-color-gray-2);
+  }
+  select {
+    font: inherit;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+  }
+  .columna :global(.expressive-code) {
+    margin: 0;
+  }
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    min-height: 2rem;
+  }
+  /* Mismos colores que el botón del editor (contraste alto, BUG-005). */
+  .ejecutar {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.3rem 0.9rem;
+    border-radius: 0.375rem;
+    border: none;
+    cursor: pointer;
+    background: var(--sl-color-accent-high);
+    color: var(--sl-color-text-invert);
+  }
+  .ejecutar:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .ejecutar[hidden] {
+    display: none;
+  }
+  .estado {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+  }
+  .salida {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.375rem;
+    background: var(--sl-color-bg);
+  }
+  .rotulo {
+    display: block;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--sl-color-gray-3);
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  pre {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    min-height: 2.5rem;
+    max-height: 12rem;
+    overflow: auto;
+    font-family: var(--__sl-font-mono, monospace);
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    color: var(--sl-color-white);
+  }
+  pre :global(.error) {
+    color: var(--sl-color-red-high);
+  }
+  pre :global(.vacio) {
+    color: var(--sl-color-gray-3);
+  }
+</style>

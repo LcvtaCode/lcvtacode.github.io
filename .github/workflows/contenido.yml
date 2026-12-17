@@ -44,8 +44,10 @@ jobs:
       - name: Validar la forma del contenido
         run: python scripts/validar_contenido.py
 
+      # --estricto: las comparaciones (D-021) también se corren en JavaScript y
+      # C; ubuntu-latest ya trae node y gcc, así que si faltan es un error.
       - name: Verificar que el código del contenido dé bien
-        run: python scripts/verificar_ejercicios.py
+        run: python scripts/verificar_ejercicios.py --estricto
 
       - name: Generar el mapa (comprueba que se puede)
         run: python scripts/generar_mapa.py

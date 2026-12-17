@@ -253,7 +253,30 @@ Formato: contexto, opciones, decisión y consecuencias.
   dirección de las páginas de teoría; la vieja `/teoria/busqueda-binaria/`
   redirige a la nueva para no romper links.
 
+## D-021 · 2026-12-17 · Comparador de lenguajes: YAML, dos columnas y C sin ejecutar
+- Contexto: casilla 2 de H4 (comparador lado a lado de Python, JavaScript
+  y C). Ejecutar C en el navegador no tiene una opción gratuita, liviana y
+  mantenida evidente.
+- Opciones del contenido: **`comparacion.yaml` por tema**; archivos reales
+  (`ejemplo.py`, `.js`, `.c`); bloques marcados dentro de `teoria.md`.
+  Para C: **mostrar el código y su salida verificada con `gcc` en el CI**;
+  un intérprete de C en JavaScript o TCC/picoc en WebAssembly (soporte
+  parcial o proyectos poco mantenidos); Clang en WebAssembly (decenas de
+  MB); APIs externas (Godbolt, Wandbox: cupos, contradice las reglas).
+- Decisión: cada ejemplo trae el programa en todos los lenguajes del tema y
+  una `salida` común. La página lo muestra en dos columnas con un selector
+  de lenguaje cada una (por defecto Python y JavaScript); en un celular, una
+  debajo de la otra. Python se ejecuta con Pyodide y JavaScript en un Web
+  Worker propio (`src/lib/js-worker.js`), sin dependencias. C muestra la
+  salida esperada. El componente es `.astro` con un script propio, no
+  Svelte (D-002): así el código se resalta con Expressive Code al construir,
+  sin sumar `@codemirror/lang-javascript` ni `lang-cpp`.
+- Consecuencias: el verificador suma `node` y `gcc` (se saltean con aviso
+  si faltan); el CI los tiene. Ejecutar C en el navegador queda en
+  Pendientes; si aparece una opción estable, se revisa esta decisión.
+
 ## Pendientes (para más adelante)
+- Ejecutar C en el navegador (D-021): cuando haya una opción liviana, mantenida y gratuita.
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.
 - Dominio propio: solo si llegan donaciones.
