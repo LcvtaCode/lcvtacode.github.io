@@ -4,11 +4,13 @@
   // - completar, bug, implementar y traducir: se edita el código y se corren las pruebas.
   // El código de solo lectura (el programa de predecir, el origen de traducir) llega
   // ya resaltado por Astro en `children`. Las pistas y la solución se piden al
-  // usarlas (D-023).
+  // usarlas (D-023). Cada intento se guarda en IndexedDB y, al volver, se cargan la
+  // última respuesta y si ya estaba resuelto (D-024).
   import { onMount, onDestroy } from 'svelte';
   import { crearEditorPython } from '../lib/editor.js';
   import { probarCodigo } from '../lib/ejecutar-codigo.js';
   import { pedirAyuda } from '../lib/ayuda.js';
+  import { EVENTO_INTENTO, progresoCompartido } from '../lib/progreso.js';
   import {
     compararSalida,
     contarHuecos,
@@ -48,6 +50,9 @@
   let confirmando = $state(false); // primer clic en "Ver la solución"
   let cargandoAyuda = $state(false);
   let errorAyuda = $state('');
+  // Progreso guardado (D-024).
+  let recuperada = $state(false); // se cargó la última respuesta guardada
+  let avisoGuardado = $state('');
   let solucionDisponible = $derived(
     puedeVerSolucion({ pistasVistas: pistas.length, totalPistas, intentos, resuelto }),
   );
@@ -82,10 +87,54 @@
   }
 
   // Cuenta un intento real (no los avisos, como "queda un hueco") y si se resolvió.
-  function registrar(nuevo) {
+  // `probada` es la respuesta o el código que se corrigió.
+  function registrar(nuevo, probada) {
     resultado = nuevo;
-    if (nuevo.tipo !== 'aviso') intentos += 1;
+    if (nuevo.tipo === 'aviso') return;
+    intentos += 1;
     if (nuevo.tipo === 'bien') resuelto = true;
+    guardarIntento(nuevo.tipo === 'bien', probada);
+  }
+
+  async function guardarIntento(correcto, probada) {
+    try {
+      const almacen = await progresoCompartido();
+      const guardado = await almacen.guardarIntento({
+        id: ejercicio.id,
+        tema: ejercicio.tema,
+        correcto,
+        respuesta: probada,
+      });
+      avisoGuardado = '';
+      window.dispatchEvent(new CustomEvent(EVENTO_INTENTO, { detail: guardado }));
+    } catch (error) {
+      console.error(error);
+      avisoGuardado = 'No se pudo guardar tu progreso en este navegador.';
+    }
+  }
+
+  // Trae lo guardado de este ejercicio. Solo reemplaza la respuesta si todavía
+  // no se escribió nada: si la persona ya empezó a tipear, gana lo que tipeó.
+  async function cargarGuardado() {
+    let registro;
+    try {
+      const almacen = await progresoCompartido();
+      registro = (await almacen.leerEjercicios(ejercicio.tema)).get(ejercicio.id);
+    } catch {
+      avisoGuardado = 'Este navegador no deja guardar el progreso: se pierde al cerrar la página.';
+      return;
+    }
+    if (!registro) return;
+    intentos = Math.max(intentos, registro.intentos);
+    resuelto ||= registro.resuelto;
+    if (registro.respuesta === null) return;
+    if (editor && editor.state.doc.toString() === codigoInicial) {
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: registro.respuesta } });
+      recuperada = true;
+    } else if (!conPruebas && respuesta === '') {
+      respuesta = registro.respuesta;
+      recuperada = true;
+    }
   }
 
   onMount(() => {
@@ -97,6 +146,7 @@
         etiqueta: `Tu código en ${NOMBRES[ejercicio.lenguaje] ?? ejercicio.lenguaje}`,
       });
     }
+    if (corregible) cargarGuardado();
   });
 
   onDestroy(() => editor?.destroy());
@@ -105,6 +155,7 @@
     editor?.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: codigoInicial } });
     resultado = null;
     impreso = '';
+    recuperada = false;
   }
 
   async function corregir() {
@@ -116,9 +167,12 @@
         return;
       }
       const comparacion = compararSalida(respuesta, ejercicio.salida_esperada);
-      registrar(comparacion.correcto
-        ? { tipo: 'bien', titulo: '¡Correcto! Eso es exactamente lo que imprime.' }
-        : { tipo: 'mal', titulo: 'Todavía no.', detalle: describirDiferencia(comparacion) });
+      registrar(
+        comparacion.correcto
+          ? { tipo: 'bien', titulo: '¡Correcto! Eso es exactamente lo que imprime.' }
+          : { tipo: 'mal', titulo: 'Todavía no.', detalle: describirDiferencia(comparacion) },
+        respuesta,
+      );
       return;
     }
 
@@ -147,7 +201,7 @@
           impreso = (impreso + texto).slice(-5000);
         },
       });
-      registrar(interpretar(datos));
+      registrar(interpretar(datos), codigo);
     } catch (error) {
       console.error(error);
       resultado = { tipo: 'mal', titulo: 'No se pudo probar el código. Recargá la página e intentá de nuevo.' };
@@ -221,6 +275,15 @@
         <span class="atajos">Ctrl+Enter prueba · Tab indenta · Esc y Tab sale</span>
       {/if}
     </div>
+
+    {#if resuelto || intentos > 0 || recuperada || avisoGuardado}
+      <p class="guardado" role="status">
+        {#if resuelto}<span class="hecho">✓ Resuelto</span>{/if}
+        {#if intentos > 0}<span>{intentos === 1 ? '1 intento' : `${intentos} intentos`}</span>{/if}
+        {#if recuperada}<span>Se cargó tu última respuesta{conPruebas ? ' (Reiniciar vuelve al código inicial)' : ''}.</span>{/if}
+        {#if avisoGuardado}<span class="error-ayuda">{avisoGuardado}</span>{/if}
+      </p>
+    {/if}
 
     <div class="resultado" aria-live="polite">
       {#if resultado}
@@ -354,6 +417,18 @@
   .estado {
     font-size: 0.8rem;
     color: var(--sl-color-gray-2);
+  }
+  .guardado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+  }
+  .guardado .hecho {
+    font-weight: 600;
+    color: var(--sl-color-green-high);
   }
   .resultado:empty {
     display: none;

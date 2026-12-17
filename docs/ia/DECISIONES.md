@@ -315,6 +315,26 @@ Formato: contexto, opciones, decisión y consecuencias.
   indexa Pagefind). Sin conexión, la ayuda que no se pidió antes no carga y
   se avisa. El progreso de pistas vistas no se guarda (H5).
 
+## D-024 · 2026-12-17 · Progreso de los ejercicios en la versión 2 de la base
+- Contexto: casilla 1 de H5. Los ejercicios corregían pero no guardaban
+  nada: al recargar se perdían los intentos y lo escrito.
+- Opciones: qué guardar: **resultado y última respuesta probada** o solo el
+  resultado. Relación con el tema: **el primer intento lo pasa a "en curso"
+  y "dominado" se marca a mano**, todo automático, o ninguna. Dónde: **ampliar
+  `progreso.js`** o un módulo aparte que abra la misma base.
+- Decisión: la base `lcvtacode` pasa a la versión 2 con el almacén
+  `ejercicios` (clave `id`, índice `tema`): `{id, tema, resuelto, intentos,
+  fallos, ultimoFallo, respuesta, actualizado}`. Se guarda en cada intento
+  real (no en los avisos) junto con el estado del tema, en una transacción.
+  Al volver, la última respuesta reemplaza al código inicial solo si no se
+  escribió nada. "Resuelto" no se pierde al fallar después. La pestaña
+  Práctica muestra "N de M resueltos" y, con todos resueltos, ofrece marcar
+  el tema como dominado. Una conexión por página (`progresoCompartido`).
+- Consecuencias: sin dependencias nuevas. `fallos` y `ultimoFallo` quedan
+  para el repaso espaciado. Una pestaña abierta con la versión 1 cierra su
+  conexión cuando otra abre la 2 y deja de guardar hasta recargar. Las
+  pistas vistas siguen sin guardarse.
+
 ## Pendientes (para más adelante)
 - Ejecutar C en el navegador (D-021): cuando haya una opción liviana, mantenida y gratuita.
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.

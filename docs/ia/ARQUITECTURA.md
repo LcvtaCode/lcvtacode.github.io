@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: H3 terminado (mapa de estudio, progreso en IndexedDB y rutas compartibles). Próximo: H4.
+Estado: H4 terminado (páginas de tema, comparador y ejercicios). En curso: H5 (progreso y repaso).
 Se actualiza al cerrar cada hito.
 
 ## Carpetas
@@ -31,10 +31,13 @@ lcvtacode/
     generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, MapaEstudio)
                            # y Comparador.astro (comparador de lenguajes, H4, D-021);
-                           # Ejercicio.svelte (resolver y corregir un ejercicio, H4, D-022)
+                           # Ejercicio.svelte (resolver y corregir un ejercicio, H4, D-022;
+                           # guarda cada intento, H5, D-024); ResumenPractica.svelte
+                           # ("N de M resueltos" y marcar el tema como dominado, D-024)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación,
                            # mapa.js (niveles, posiciones, filtros, requisitos y puentes, H3),
-                           # progreso.js (estado de cada tema en IndexedDB, D-018),
+                           # progreso.js (estado de cada tema y de cada ejercicio en
+                           # IndexedDB, D-018, D-024),
                            # ruta.js (ruta personalizada, guardada en ?ruta= de la dirección),
                            # temas.js (id por carpeta, primer bloque de código y menú lateral, H4),
                            # ejecutar-codigo.js, js-worker.js y js-formato.js (ejecutar Python
@@ -53,7 +56,9 @@ lcvtacode/
 3. Astro construye páginas estáticas; los componentes Svelte se hidratan
    en el navegador.
 4. El progreso del usuario vive en IndexedDB (sin servidor): base `lcvtacode`,
-   almacén `temas` con `{id, estado, actualizado}` (D-018, desde H3).
+   versión 2. Almacén `temas` con `{id, estado, actualizado}` (D-018, desde H3)
+   y almacén `ejercicios` (índice `tema`) con `{id, tema, resuelto, intentos,
+   fallos, ultimoFallo, respuesta, actualizado}` (D-024, desde H5).
 
 El validador de Python es la única fuente de verdad del esquema: Astro no
 lo repite, consume el JSON que generan los scripts (D-011).
