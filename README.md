@@ -1,0 +1,11 @@
+# LcvtaCode
+
+Plataforma web gratuita y de código abierto para estudiar programación,
+algoritmos, matemática e IA en español, a través de un mapa de estudio
+interactivo.
+
+> Estado: en preparación (H0). Ver [docs/ia/PLAN.md](docs/ia/PLAN.md).
+
+- **Costo cero:** sitio estático, todo corre en tu navegador.
+- **Sin cuentas:** tu progreso queda en tu navegador, con exportar e importar.
+- **Abierto:** ¿querés sumar contenido? Leé [CONTRIBUIR.md](CONTRIBUIR.md).

@@ -1,0 +1,25 @@
+# LcvtaCode
+
+Plataforma web gratuita para estudiar programación, algoritmos,
+matemática e IA. Sitio estático, sin servidor, costo cero.
+
+## Contexto que se carga siempre
+@AGENTS.md
+@docs/ia/MEMORY.md
+@docs/ia/ERRORES.md
+
+## Leer según la tarea
+- Hito actual: docs/ia/PLAN.md (siempre al iniciar)
+- Antes de crear archivos o componentes: docs/ia/ARQUITECTURA.md
+- Antes de cambiar dependencias o diseño: docs/ia/DECISIONES.md
+- Antes de escribir código: docs/ia/CONVENCIONES.md
+- Término dudoso: docs/ia/GLOSARIO.md
+
+## Comandos
+- npm run dev          # servidor local (desde H1)
+- npm run build        # build de producción (desde H1)
+- python scripts/validar_contenido.py   # (desde H2; en Windows también `py`)
+
+## Protocolo
+- Al iniciar: /inicio-sesion. No escribas código sin mi confirmación.
+- Al terminar: /cierre-sesion. Nunca cierres sin actualizar MEMORY.md.

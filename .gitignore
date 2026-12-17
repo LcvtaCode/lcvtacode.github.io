@@ -1,0 +1,18 @@
+# Dependencias y builds
+node_modules/
+dist/
+.astro/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Entorno y sistema
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Configuración local de Claude Code (las skills sí se suben)
+.claude/settings.local.json
