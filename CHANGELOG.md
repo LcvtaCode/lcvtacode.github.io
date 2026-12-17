@@ -2,6 +2,18 @@
 
 Qué cambió en cada hito.
 
+## H3 · Mapa de estudio interactivo (2026-12-17)
+- Página `/mapa/` con Cytoscape.js generada desde `content/`: cada tema
+  debajo de sus requisitos, color por rama, dependencias y puentes.
+- Filtros por rama y por lenguaje (atenúan lo que no coincide).
+- Estado de cada tema (sin empezar, en curso, dominado) guardado en
+  IndexedDB y dibujado con el relleno del punto.
+- Panel del tema con todo lo que conviene saber antes, en orden de estudio.
+- Ruta personalizada en `/mapa/?ruta=`, con link para compartir.
+- El mapa se genera con Python antes de `dev` y `build`; `npm test` y el
+  build corren en el CI de cada pull request.
+- QA: rondas 5 y 6 en `docs/ia/QA.md`; 6 defectos corregidos y verificados.
+
 ## H2 · Formato del contenido (2026-12-17)
 - Esquema de un tema en `content/<rama>/<id>/`: `tema.yaml`, `teoria.md`
   en Markdown puro y un archivo por ejercicio (5 tipos).

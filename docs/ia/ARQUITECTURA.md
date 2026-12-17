@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: H2 terminado (formato del contenido, scripts de Python y CI de contenido). Próximo: H3.
+Estado: H3 terminado (mapa de estudio, progreso en IndexedDB y rutas compartibles). Próximo: H4.
 Se actualiza al cerrar cada hito.
 
 ## Carpetas
