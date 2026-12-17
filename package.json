@@ -13,12 +13,21 @@
     "node": ">=24"
   },
   "scripts": {
+    "predev": "node scripts/copiar-pyodide.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/copiar-pyodide.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.3",
-    "astro": "^7.5.2"
+    "@astrojs/svelte": "^9.1.7",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@lezer/highlight": "^1.2.5",
+    "astro": "^7.5.2",
+    "codemirror": "^6.0.2",
+    "pyodide": "^314.0.8",
+    "svelte": "^5.61.1"
   }
 }

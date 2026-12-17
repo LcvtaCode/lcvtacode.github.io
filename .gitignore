@@ -2,6 +2,8 @@
 node_modules/
 dist/
 .astro/
+# Pyodide se copia desde node_modules en cada dev/build (scripts/copiar-pyodide.mjs)
+public/pyodide/
 
 # Python
 __pycache__/

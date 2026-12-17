@@ -42,6 +42,25 @@ Formato: contexto, opciones, decisión y consecuencias.
 - Consecuencias: Astro no necesita `base`. GitHub redirige el nombre viejo,
   pero el remoto local ya apunta al nuevo.
 
+## D-006 · 2026-12-17 · Dependencias del editor de Python
+- Contexto: casilla 2 de H1, editor que ejecuta Python en el navegador.
+- Decisión: `@astrojs/svelte` + `svelte` (D-002); `codemirror`,
+  `@codemirror/lang-python`, `@codemirror/language` y `@lezer/highlight`
+  (editor y colores); `pyodide` (Python en WebAssembly).
+- Consecuencias: el sitio pesa unos 15 MB, casi todo Pyodide, que se
+  descarga recién al tocar "Ejecutar".
+
+## D-007 · 2026-12-17 · Pyodide servido por el sitio y ejecutado en un Web Worker
+- Contexto: no depender de servicios externos y que un bucle infinito no
+  congele la página.
+- Opciones: CDN (jsDelivr) o copia propia; misma página o Web Worker.
+- Decisión: `scripts/copiar-pyodide.mjs` copia Pyodide de `node_modules` a
+  `public/pyodide/` (ignorado por git) antes de `dev` y `build`. El código
+  corre en `src/lib/python-worker.js`; "Detener" termina el worker.
+- Consecuencias: funciona sin CDN y queda listo para la PWA (H9). Detener
+  obliga a recargar Pyodide (unos segundos, ya en caché). `input()` todavía
+  no funciona: avisa con un error en español.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

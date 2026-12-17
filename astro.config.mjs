@@ -1,6 +1,7 @@
 // Configuración de Astro + Starlight para LcvtaCode.
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import svelte from '@astrojs/svelte';
 
 export default defineConfig({
   // Dirección pública del sitio (GitHub Pages de la organización).
@@ -23,5 +24,7 @@ export default defineConfig({
         { label: 'Teoría', items: [{ autogenerate: { directory: 'teoria' } }] },
       ],
     }),
+    // Componentes interactivos (editor, visualizadores) en Svelte (D-002).
+    svelte(),
   ],
 });

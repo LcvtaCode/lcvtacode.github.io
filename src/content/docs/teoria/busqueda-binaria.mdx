@@ -3,6 +3,24 @@ title: Búsqueda binaria
 description: Cómo encontrar un valor en una lista ordenada descartando la mitad en cada paso.
 ---
 
+import EditorPython from '../../../components/EditorPython.svelte';
+
+export const ejemplo = `def busqueda_binaria(lista, objetivo):
+    izq, der = 0, len(lista) - 1
+    while izq <= der:
+        medio = (izq + der) // 2
+        print(f"Miro la posición {medio}: {lista[medio]}")
+        if lista[medio] == objetivo:
+            return medio          # posición donde está
+        elif lista[medio] < objetivo:
+            izq = medio + 1       # descartar la mitad izquierda
+        else:
+            der = medio - 1       # descartar la mitad derecha
+    return -1                     # no está
+
+numeros = [2, 5, 8, 12, 16, 23, 38]
+print("Resultado:", busqueda_binaria(numeros, 23))`;
+
 ## La idea
 
 Si una lista está **ordenada**, no hace falta revisarla elemento por elemento.
@@ -19,23 +37,12 @@ o hasta que no quede nada por revisar.
 5. Si es mayor, solo puede estar a la izquierda: `der = medio - 1`.
 6. Si `izq` supera a `der`, el valor no está en la lista.
 
-## En Python
+## Probalo en Python
 
-```python
-def busqueda_binaria(lista, objetivo):
-    izq, der = 0, len(lista) - 1
-    while izq <= der:
-        medio = (izq + der) // 2
-        if lista[medio] == objetivo:
-            return medio          # posición donde está
-        elif lista[medio] < objetivo:
-            izq = medio + 1       # descartar la mitad izquierda
-        else:
-            der = medio - 1       # descartar la mitad derecha
-    return -1                     # no está
+Tocá **Ejecutar** (o `Ctrl+Enter`). Cambiá el número que se busca o la
+lista y fijate cuántos pasos hacen falta.
 
-print(busqueda_binaria([2, 5, 8, 12, 16, 23, 38], 23))  # 5
-```
+<EditorPython client:visible codigo={ejemplo} />
 
 ## ¿Por qué es rápida?
 

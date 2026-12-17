@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: H0. Todavía no hay código; esta es la estructura prevista.
+Estado: H1 en curso. Ya existen el sitio Starlight y el editor de Python.
 Se actualiza al cerrar cada hito.
 
 ## Carpetas
@@ -12,9 +12,12 @@ lcvtacode/
   content/                 # (H2) temas en Markdown + YAML, una carpeta por tema
     <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
+    copiar-pyodide.mjs     # (H1) copia Pyodide a public/pyodide/ antes de dev/build
   src/                     # (H1) sitio Astro + Starlight
-    components/            # componentes Svelte (editor, visualizadores, mapa)
-  public/                  # archivos estáticos
+    content/docs/          # páginas de Starlight (teoría, por ahora)
+    components/            # componentes Svelte (EditorPython, visualizadores, mapa)
+    lib/                   # JS sin interfaz (python-worker.js: Pyodide en un Web Worker)
+  public/                  # archivos estáticos (pyodide/ se genera, no se sube)
   .github/workflows/       # (H1) deploy a GitHub Pages
 ```
 
