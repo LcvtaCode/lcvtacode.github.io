@@ -61,6 +61,15 @@ Formato: contexto, opciones, decisión y consecuencias.
   obliga a recargar Pyodide (unos segundos, ya en caché). `input()` todavía
   no funciona: avisa con un error en español.
 
+## D-008 · 2026-12-17 · Animaciones con Svelte + CSS y pasos precalculados
+- Contexto: casilla 3 de H1, animación de búsqueda binaria.
+- Opciones: Svelte + CSS, D3, Canvas.
+- Decisión: Svelte + CSS sin dependencias nuevas. La lógica
+  (`src/lib/busqueda-binaria.js`) genera la lista de pasos; el componente
+  solo la recorre. D3 queda para gráficos de datos (H7).
+- Consecuencias: patrón a repetir en los visualizadores de H7. Respeta
+  `prefers-reduced-motion`.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

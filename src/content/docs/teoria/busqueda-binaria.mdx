@@ -3,6 +3,7 @@ title: Búsqueda binaria
 description: Cómo encontrar un valor en una lista ordenada descartando la mitad en cada paso.
 ---
 
+import AnimacionBusquedaBinaria from '../../../components/AnimacionBusquedaBinaria.svelte';
 import EditorPython from '../../../components/EditorPython.svelte';
 
 export const ejemplo = `def busqueda_binaria(lista, objetivo):
@@ -36,6 +37,13 @@ o hasta que no quede nada por revisar.
 4. Si es menor, el valor solo puede estar a la derecha: `izq = medio + 1`.
 5. Si es mayor, solo puede estar a la izquierda: `der = medio - 1`.
 6. Si `izq` supera a `der`, el valor no está en la lista.
+
+## Miralo en acción
+
+Avanzá con los botones o tocá **Reproducir**. Probá buscar un número que
+no esté en la lista para ver qué pasa cuando `izq` supera a `der`.
+
+<AnimacionBusquedaBinaria client:visible />
 
 ## Probalo en Python
 
