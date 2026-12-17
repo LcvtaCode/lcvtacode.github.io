@@ -17,26 +17,64 @@
 
   let { mapa, paginas = {} } = $props(); // paginas: id del tema → URL de su página, si existe
 
-  // Un color por rama. Tonos medios, legibles en el tema claro y en el oscuro.
+  // Un color por rama y por tema de Starlight: todos dan 3:1 o más contra el
+  // fondo del mapa (WCAG 1.4.11, BUG-024). En el claro, tonos más oscuros.
   const COLORES = {
-    lenguajes: '#3b82f6',
-    algoritmos: '#f59e0b',
-    matematica: '#10b981',
-    ia: '#a855f7',
+    oscuro: { lenguajes: '#3b82f6', algoritmos: '#f59e0b', matematica: '#10b981', ia: '#a855f7' },
+    claro: { lenguajes: '#2563eb', algoritmos: '#b45309', matematica: '#047857', ia: '#9333ea' },
   };
-  const COLOR_POR_DEFECTO = '#94a3b8';
+  const COLOR_POR_DEFECTO = { oscuro: '#94a3b8', claro: '#64748b' };
 
-  // Tilde blanco que va adentro de los temas dominados.
-  const ICONO_DOMINADO =
+  const esTemaClaro = () => document.documentElement.dataset.theme === 'light';
+  let temaClaro = $state(esTemaClaro());
+  const colorDe = (rama, claro = temaClaro) => {
+    const tema = claro ? 'claro' : 'oscuro';
+    return COLORES[tema][rama] ?? COLOR_POR_DEFECTO[tema];
+  };
+
+  // Tilde de los temas dominados, del color del fondo: contrasta con el relleno.
+  const iconoDominado = (color) =>
     'data:image/svg+xml;utf8,' +
     encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" ' +
-        'fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        `fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     );
 
   let contenedor;
   let cy = null;
   let observador = null;
+
+  // --- Zoom y encuadre (BUG-025, BUG-026) ---
+  // La rueda sola mueve la página; el zoom pide Ctrl + rueda (o el pellizco
+  // del trackpad, que llega igual), pellizcar en el celular o los botones.
+  let usuarioMovio = false; // si movió o acercó el mapa, no se reencuadra solo
+  let vistaAlTocar = null;
+
+  function alGirarRueda(evento) {
+    // Fase de captura en el marco: si no hay Ctrl, Cytoscape no se entera y
+    // el navegador baja la página como siempre.
+    if (evento.ctrlKey) usuarioMovio = true;
+    else evento.stopPropagation();
+  }
+
+  const vistaActual = () => (cy ? `${cy.zoom()}|${cy.pan().x}|${cy.pan().y}` : '');
+  const alApretar = () => (vistaAlTocar = vistaActual());
+  function alSoltar() {
+    if (vistaAlTocar !== null && vistaAlTocar !== vistaActual()) usuarioMovio = true;
+    vistaAlTocar = null;
+  }
+
+  function acercar(factor) {
+    if (!cy) return;
+    const nivel = Math.min(cy.maxZoom(), Math.max(cy.minZoom(), cy.zoom() * factor));
+    cy.zoom({ level: nivel, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+    usuarioMovio = true;
+  }
+
+  function centrar() {
+    cy?.fit(undefined, 30);
+    usuarioMovio = false;
+  }
 
   // --- Filtros: los temas que no coinciden se atenúan, no se ocultan, para
   // seguir viendo sus requisitos de otras ramas. ---
@@ -78,6 +116,8 @@
     for (const item of document.querySelectorAll('[data-tema]')) {
       item.hidden = !ids.has(item.dataset.tema);
     }
+    const sinTemas = document.querySelector('[data-sin-temas]');
+    if (sinTemas) sinTemas.hidden = ids.size > 0; // BUG-029
   }
 
   $effect(() => aplicarFiltro(coincidentes));
@@ -210,7 +250,7 @@
         id: tema.id,
         titulo: tema.titulo,
         etiqueta: tema.titulo, // con el número de paso si está en la ruta
-        color: COLORES[tema.rama] ?? COLOR_POR_DEFECTO,
+        rama: tema.rama, // el color sale de la rama y del tema claro u oscuro
       },
       position: posiciones.get(tema.id),
     }));
@@ -233,6 +273,8 @@
     const texto = css.getPropertyValue('--sl-color-white').trim() || '#000';
     const linea = css.getPropertyValue('--sl-color-gray-3').trim() || '#888';
     const fondo = css.getPropertyValue('--sl-color-bg').trim() || '#fff';
+    const claro = esTemaClaro();
+    const colorDeNodo = (nodo) => colorDe(nodo.data('rama'), claro);
     return [
       {
         // Sin empezar: punto vacío con el borde del color de la rama.
@@ -240,7 +282,7 @@
         style: {
           'background-color': fondo,
           'border-width': 3,
-          'border-color': 'data(color)',
+          'border-color': (nodo) => colorDe(nodo.data('rama'), claro),
           label: 'data(etiqueta)',
           color: texto,
           'font-size': 13,
@@ -276,13 +318,13 @@
       // En curso: mitad llena. Dominado: lleno y con ✓ (D-018).
       {
         selector: 'node.en-curso',
-        style: { 'pie-size': '100%', 'pie-1-background-color': 'data(color)', 'pie-1-background-size': 50 },
+        style: { 'pie-size': '100%', 'pie-1-background-color': colorDeNodo, 'pie-1-background-size': 50 },
       },
       {
         selector: 'node.dominado',
         style: {
-          'background-color': 'data(color)',
-          'background-image': ICONO_DOMINADO,
+          'background-color': colorDeNodo,
+          'background-image': iconoDominado(fondo),
           'background-width': '70%',
           'background-height': '70%',
         },
@@ -329,8 +371,17 @@
       if (evento.target === cy) elegido = '';
     });
 
+    // Si cambia el tamaño (ventana, giro del celular), se reencuadra salvo
+    // que el usuario haya movido o acercado el mapa (BUG-026).
+    cy.on('resize', () => {
+      if (!usuarioMovio) cy.fit(undefined, 30);
+    });
+
     // Si el usuario cambia entre tema claro y oscuro, se recalculan los colores.
-    observador = new MutationObserver(() => cy.style(estilos()));
+    observador = new MutationObserver(() => {
+      temaClaro = esTemaClaro();
+      cy.style(estilos());
+    });
     observador.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   });
 
@@ -353,7 +404,7 @@
           aria-pressed={ramasActivas.includes(rama.id)}
           onclick={() => alternarRama(rama.id)}
         >
-          <span class="punto" style:background={COLORES[rama.id] ?? COLOR_POR_DEFECTO}></span>{rama.nombre}
+          <span class="punto" style:background={colorDe(rama.id)}></span>{rama.nombre}
         </button>
       {/each}
     </div>
@@ -377,13 +428,23 @@
   </ul>
 
   <!-- El grafo es un dibujo: la lista de temas en HTML está en la página (D-017). -->
-  <div class="lienzo" bind:this={contenedor} role="img" aria-label="Mapa de temas y sus dependencias"></div>
+  <div
+    class="marco"
+    onwheelcapture={alGirarRueda}
+    onpointerdowncapture={alApretar}
+    onpointerupcapture={alSoltar}
+  >
+    <div class="lienzo" bind:this={contenedor} role="img" aria-label="Mapa de temas y sus dependencias"></div>
+  </div>
 
   <div class="pie">
-    <button type="button" onclick={() => cy?.fit(undefined, 30)}>Centrar mapa</button>
+    <button type="button" onclick={() => acercar(1.25)} aria-label="Acercar el mapa">+</button>
+    <button type="button" onclick={() => acercar(0.8)} aria-label="Alejar el mapa">−</button>
+    <button type="button" onclick={centrar}>Centrar mapa</button>
     {#if hayFiltro}
       <button type="button" onclick={quitarFiltros}>Quitar filtros</button>
     {/if}
+    <p class="estado">Para acercar: Ctrl + rueda, pellizcar o + y −.</p>
     <p class="estado" aria-live="polite">
       {#if hayFiltro && coincidentes.size === 0}
         Ningún tema coincide con los filtros.
@@ -398,7 +459,7 @@
     <label class="lenguaje">
       Tema
       <select bind:value={elegido}>
-        <option value="" disabled>Elegí uno (o tocalo en el mapa)</option>
+        <option value="" disabled>Elegí un tema</option>
         {#each mapa.temas as t (t.id)}
           <option value={t.id}>{t.titulo}</option>
         {/each}
@@ -406,7 +467,7 @@
     </label>
 
     {#if tema}
-      <h3>{tema.titulo}</h3>
+      <h2>{tema.titulo}</h2>
       <p class="datos">
         {nombreDeRama[tema.rama] ?? tema.rama} · {NIVELES[tema.nivel] ?? tema.nivel} · {tema.duracion_min} min
         {#if tema.ejercicios > 0}· {tema.ejercicios} ejercicio{tema.ejercicios === 1 ? '' : 's'}{/if}
@@ -425,7 +486,7 @@
         {metas.includes(elegido) ? 'Quitar de mi ruta' : 'Agregar a mi ruta'}
       </button>
 
-      <h4>Conviene saber antes</h4>
+      <h3>Conviene saber antes</h3>
       {#if requisitos.length === 0}
         <p>Nada: es un buen punto de partida.</p>
       {:else}
@@ -452,7 +513,7 @@
       {/if}
 
       {#if relacionados.length > 0}
-        <h4>Temas relacionados</h4>
+        <h3>Temas relacionados</h3>
         <ul class="requisitos">
           {#each relacionados as relacionado (relacionado.id)}
             <li>
@@ -474,7 +535,7 @@
 
   <!-- Ruta personalizada: las metas y todo lo que conviene saber antes, en orden. -->
   <section class="panel" aria-labelledby="titulo-ruta">
-    <h3 id="titulo-ruta">Mi ruta</h3>
+    <h2 id="titulo-ruta">Mi ruta</h2>
     {#if rutaCompartida && ruta.length > 0}
       <div class="compartida" role="note">
         <p>
@@ -632,12 +693,12 @@
     border-top: 1px solid var(--sl-color-gray-5);
     font-size: 0.9rem;
   }
-  .panel h3 {
+  .panel h2 {
     margin: 0.75rem 0 0.15rem;
     font-size: 1.25rem;
     color: var(--sl-color-white);
   }
-  .panel h4 {
+  .panel h3 {
     margin: 1rem 0 0.4rem;
     font-size: 0.95rem;
     color: var(--sl-color-white);
@@ -738,6 +799,14 @@
     margin: 0.5rem 0 0;
     font-size: 0.8rem;
     color: var(--sl-color-orange-high);
+  }
+  .panel .lenguaje {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .panel select {
+    min-width: 0;
+    max-width: 100%;
   }
   .lienzo {
     height: min(65vh, 32rem);
