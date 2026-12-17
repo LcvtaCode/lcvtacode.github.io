@@ -165,6 +165,22 @@ Formato: contexto, opciones, decisión y consecuencias.
   puede copiar material con licencias incompatibles (por ejemplo, de libros
   con todos los derechos reservados).
 
+## D-015 · 2026-12-17 · Verificador en subproceso y CI de contenido
+- Contexto: QA ronda 3 (BUG-015, BUG-016 y BUG-017). El verificador corría
+  el código del contenido en el mismo proceso, y nada lo corría en GitHub.
+- Opciones: límite de tiempo con hilos o señales (las señales no andan en
+  Windows) o **un subproceso por ejecución**; CI dentro de `deploy.yml`
+  (solo en `main`) o **un workflow aparte en pull requests y push a `main`**.
+- Decisión: `scripts/verificar_ejercicios.py` corre cada programa en un
+  subproceso con límite de 5 s y sin `input()` (como el editor, D-007).
+  `.github/workflows/contenido.yml` corre tests, validador, verificador y
+  generador con Python 3.10 (mínimo de CONTRIBUIR) y 3.14, con permisos de
+  solo lectura.
+- Consecuencias: verificar todo tarda unos segundos más (un proceso por
+  ejercicio). Un pull request de un fork ejecuta su código en CI sin
+  secretos ni permisos de escritura. El deploy no depende de este workflow:
+  conviene exigir el check "Contenido" en la protección de `main`.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.
