@@ -12,7 +12,9 @@ export const tituloDe = Object.fromEntries(mapa.temas.map((tema) => [tema.id, te
 Cada punto es un tema y su color indica la rama. Las flechas van de lo que
 conviene saber antes hacia el tema que lo usa. Podés acercar, alejar y
 arrastrar el mapa, y filtrar por rama o por lenguaje: lo que no coincide
-queda atenuado, así seguís viendo sus requisitos.
+queda atenuado, así seguís viendo sus requisitos. Tocá un tema (o elegilo
+debajo del mapa) para marcarlo como sin empezar, en curso o dominado: se
+guarda solo en este navegador.
 
 <MapaEstudio client:only="svelte" mapa={mapa} />
 

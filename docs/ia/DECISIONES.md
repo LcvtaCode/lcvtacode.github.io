@@ -206,6 +206,21 @@ Formato: contexto, opciones, decisión y consecuencias.
 - Consecuencias: unos 110 KB comprimidos más, solo en esa página. Si con
   más temas el acomodo no alcanza, sumar `cytoscape-dagre` en otra decisión.
 
+## D-018 · 2026-12-17 · Estado de cada tema en IndexedDB y dibujado con el relleno
+- Contexto: casilla 3 de H3 (sin empezar, en curso, dominado). H5 va a
+  guardar el progreso completo en IndexedDB.
+- Opciones: **IndexedDB desde ahora con un módulo propio**; `localStorage`
+  ahora y migrar en H5; la biblioteca `idb-keyval`. Para dibujarlo: **el
+  relleno del punto** (vacío, mitad, lleno con ✓) o un color por estado.
+- Decisión: `src/lib/progreso.js` abre la base `lcvtacode` (versión 1) con
+  el almacén `temas`: `{id, estado, actualizado}`. Sin dependencias. El color
+  sigue indicando la rama y el estado se ve en el relleno, así no depende
+  solo del color. Por ahora se marca a mano en una barra debajo del mapa,
+  que en la casilla 4 pasa a ser el panel del tema.
+- Consecuencias: el mapa se colorea un instante después de dibujarse
+  (lectura asíncrona). Si el navegador no deja usar IndexedDB, el mapa anda
+  igual y avisa que no se guarda. H5 suma almacenes subiendo la versión.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

@@ -26,7 +26,8 @@ lcvtacode/
     generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, MapaEstudio)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación,
-                           # mapa.js (niveles, posiciones y filtros de los temas, H3)
+                           # mapa.js (niveles, posiciones y filtros de los temas, H3),
+                           # progreso.js (estado de cada tema en IndexedDB, D-018)
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
                            # contenido.yml: tests, validador y verificador (H2)
@@ -37,7 +38,8 @@ lcvtacode/
 2. `scripts/` lo valida y genera el JSON del mapa.
 3. Astro construye páginas estáticas; los componentes Svelte se hidratan
    en el navegador.
-4. El progreso del usuario vive en IndexedDB (sin servidor).
+4. El progreso del usuario vive en IndexedDB (sin servidor): base `lcvtacode`,
+   almacén `temas` con `{id, estado, actualizado}` (D-018, desde H3).
 
 El validador de Python es la única fuente de verdad del esquema: Astro no
 lo repite, consume el JSON que generan los scripts (D-011).

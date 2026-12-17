@@ -10,6 +10,7 @@
     coincideConFiltro,
     lenguajesUsados,
   } from '../lib/mapa.js';
+  import { ESTADOS, ESTADO_INICIAL, NOMBRES_DE_ESTADO, abrirProgreso } from '../lib/progreso.js';
 
   let { mapa } = $props();
 
@@ -21,6 +22,14 @@
     ia: '#a855f7',
   };
   const COLOR_POR_DEFECTO = '#94a3b8';
+
+  // Tilde blanco que va adentro de los temas dominados.
+  const ICONO_DOMINADO =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" ' +
+        'fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    );
 
   let contenedor;
   let cy = null;
@@ -70,6 +79,53 @@
 
   $effect(() => aplicarFiltro(coincidentes));
 
+  // --- Progreso: estado de cada tema, guardado en IndexedDB (D-018). ---
+  let progreso = $state({}); // id del tema → estado; si falta, ESTADO_INICIAL
+  let elegido = $state(''); // tema elegido en la barra (o tocado en el mapa)
+  let avisoProgreso = $state('');
+  let almacen = null;
+
+  const estadoDe = (id) => progreso[id] ?? ESTADO_INICIAL;
+
+  async function cargarProgreso() {
+    try {
+      almacen = await abrirProgreso();
+      progreso = Object.fromEntries(await almacen.leerEstados());
+    } catch {
+      avisoProgreso =
+        'Este navegador no deja guardar el progreso: lo que marques se pierde al cerrar la página.';
+    }
+  }
+
+  async function marcar(estado) {
+    const id = elegido;
+    progreso[id] = estado;
+    if (!almacen) return;
+    try {
+      await almacen.guardarEstado(id, estado);
+    } catch {
+      avisoProgreso = 'No se pudo guardar el progreso en este navegador.';
+    }
+  }
+
+  // Relleno de cada punto según su estado, y marca del tema elegido.
+  // Lee `progreso` y `elegido` ANTES de mirar `cy`: así el $effect los registra
+  // como dependencias aunque la primera vez el mapa todavía no exista.
+  function aplicarProgreso() {
+    const marcas = mapa.temas.map((tema) => [tema.id, estadoDe(tema.id), tema.id === elegido]);
+    if (!cy) return;
+    cy.batch(() => {
+      for (const [id, estado, esElegido] of marcas) {
+        const nodo = cy.getElementById(id);
+        nodo.toggleClass('en-curso', estado === 'en-curso');
+        nodo.toggleClass('dominado', estado === 'dominado');
+        nodo.toggleClass('elegido', esElegido);
+      }
+    });
+  }
+
+  $effect(aplicarProgreso);
+
   // Nodos (temas), dependencias (flecha: "conviene saber antes") y puentes (punteados, sin flecha).
   function armarElementos() {
     const posiciones = calcularPosiciones(mapa.temas);
@@ -98,9 +154,12 @@
     const fondo = css.getPropertyValue('--sl-color-bg').trim() || '#fff';
     return [
       {
+        // Sin empezar: punto vacío con el borde del color de la rama.
         selector: 'node',
         style: {
-          'background-color': 'data(color)',
+          'background-color': fondo,
+          'border-width': 3,
+          'border-color': 'data(color)',
           label: 'data(titulo)',
           color: texto,
           'font-size': 13,
@@ -133,6 +192,24 @@
           'curve-style': 'bezier',
         },
       },
+      // En curso: mitad llena. Dominado: lleno y con ✓ (D-018).
+      {
+        selector: 'node.en-curso',
+        style: { 'pie-size': '100%', 'pie-1-background-color': 'data(color)', 'pie-1-background-size': 50 },
+      },
+      {
+        selector: 'node.dominado',
+        style: {
+          'background-color': 'data(color)',
+          'background-image': ICONO_DOMINADO,
+          'background-width': '70%',
+          'background-height': '70%',
+        },
+      },
+      {
+        selector: 'node.elegido',
+        style: { 'underlay-color': texto, 'underlay-opacity': 0.25, 'underlay-padding': 7, 'underlay-shape': 'ellipse' },
+      },
       // Va al final para ganarle a los estilos de arriba.
       { selector: 'node.atenuado', style: { opacity: 0.18 } },
       { selector: 'edge.atenuado', style: { opacity: 0.2 } },
@@ -148,8 +225,19 @@
       maxZoom: 2.5,
       // Las posiciones ya vienen calculadas por nivel (src/lib/mapa.js).
       layout: { name: 'preset', fit: true, padding: 30 },
+      // La selección la maneja el componente (clase "elegido"), no Cytoscape.
+      autounselectify: true,
+      boxSelectionEnabled: false,
     });
     aplicarFiltro(coincidentes);
+    aplicarProgreso();
+    cargarProgreso();
+
+    // Tocar un tema lo elige en la barra de abajo; tocar el fondo, lo suelta.
+    cy.on('tap', 'node', (evento) => (elegido = evento.target.id()));
+    cy.on('tap', (evento) => {
+      if (evento.target === cy) elegido = '';
+    });
 
     // Si el usuario cambia entre tema claro y oscuro, se recalculan los colores.
     observador = new MutationObserver(() => cy.style(estilos()));
@@ -192,10 +280,41 @@
   <ul class="leyenda">
     <li><span class="flecha" aria-hidden="true">→</span>conviene saber antes</li>
     <li><span class="punteada" aria-hidden="true"></span>tema relacionado</li>
+    <li><span class="marca sin-empezar" aria-hidden="true"></span>sin empezar</li>
+    <li><span class="marca en-curso" aria-hidden="true"></span>en curso</li>
+    <li><span class="marca dominado" aria-hidden="true">✓</span>dominado</li>
   </ul>
 
   <!-- El grafo es un dibujo: la lista de temas en HTML está en la página (D-017). -->
   <div class="lienzo" bind:this={contenedor} role="img" aria-label="Mapa de temas y sus dependencias"></div>
+
+  <!-- Barra del tema elegido: también se usa sin mouse, con el selector. -->
+  <div class="barra">
+    <label class="lenguaje">
+      Tema
+      <select bind:value={elegido}>
+        <option value="" disabled>Elegí uno (o tocalo en el mapa)</option>
+        {#each mapa.temas as tema (tema.id)}
+          <option value={tema.id}>{tema.titulo}</option>
+        {/each}
+      </select>
+    </label>
+    <div class="estados" role="group" aria-label="Estado del tema">
+      {#each ESTADOS as estado (estado)}
+        <button
+          type="button"
+          aria-pressed={elegido !== '' && estadoDe(elegido) === estado}
+          disabled={elegido === ''}
+          onclick={() => marcar(estado)}
+        >
+          {NOMBRES_DE_ESTADO[estado]}
+        </button>
+      {/each}
+    </div>
+  </div>
+  {#if avisoProgreso}
+    <p class="aviso" role="status">{avisoProgreso}</p>
+  {/if}
 
   <div class="pie">
     <button type="button" onclick={() => cy?.fit(undefined, 30)}>Centrar mapa</button>
@@ -283,6 +402,53 @@
   .punteada {
     width: 1.5rem;
     border-top: 2px dashed var(--sl-color-gray-3);
+  }
+  /* Muestras de la leyenda: el mismo relleno que en el mapa, en gris. */
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--sl-color-gray-3);
+    border-radius: 50%;
+    font-size: 0.6rem;
+    line-height: 1;
+  }
+  .marca.en-curso {
+    background: linear-gradient(90deg, transparent 50%, var(--sl-color-gray-3) 50%);
+  }
+  .marca.dominado {
+    background: var(--sl-color-gray-3);
+    color: var(--sl-color-bg);
+    font-weight: bold;
+  }
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+  }
+  .estados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .estados button[aria-pressed='true'] {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    font-weight: 600;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .aviso {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--sl-color-orange-high);
   }
   .lienzo {
     height: min(65vh, 32rem);

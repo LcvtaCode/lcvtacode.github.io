@@ -44,7 +44,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 
 - [x] Mapa con Cytoscape.js a partir del JSON generado
 - [x] Filtros por rama y por lenguaje
-- [ ] Colores por estado: sin empezar, en curso, dominado
+- [x] Colores por estado: sin empezar, en curso, dominado
 - [ ] Clic en un nodo: abre el tema y muestra qué conviene saber antes
 - [ ] Selección de temas y armado de ruta personalizada en orden correcto
 - [ ] Ruta compartible por link
