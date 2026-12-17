@@ -11,7 +11,8 @@ export const tituloDe = Object.fromEntries(mapa.temas.map((tema) => [tema.id, te
 
 Cada punto es un tema y su color indica la rama. Las flechas van de lo que
 conviene saber antes hacia el tema que lo usa. Podés acercar, alejar y
-arrastrar el mapa.
+arrastrar el mapa, y filtrar por rama o por lenguaje: lo que no coincide
+queda atenuado, así seguís viendo sus requisitos.
 
 <MapaEstudio client:only="svelte" mapa={mapa} />
 
@@ -19,7 +20,7 @@ arrastrar el mapa.
 
 <ul>
   {mapa.temas.map((tema) => (
-    <li>
+    <li data-tema={tema.id}>
       <strong>{tema.titulo}</strong> ({nombreDeRama[tema.rama]}, {tema.nivel}, {tema.duracion_min} min).{' '}
       {tema.descripcion}
       {tema.depende_de.length > 0 && (

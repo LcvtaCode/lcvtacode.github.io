@@ -49,3 +49,20 @@ export function calcularPosiciones(temas, { separacionX = 180, separacionY = 130
   });
   return posiciones;
 }
+
+// Nombre visible de cada lenguaje, en el orden en que se muestran.
+export const NOMBRES_DE_LENGUAJE = { python: 'Python', javascript: 'JavaScript', c: 'C' };
+
+// Lenguajes que usa al menos un tema, en el orden de NOMBRES_DE_LENGUAJE.
+export function lenguajesUsados(temas) {
+  const usados = new Set(temas.flatMap((tema) => tema.lenguajes));
+  return Object.keys(NOMBRES_DE_LENGUAJE).filter((lenguaje) => usados.has(lenguaje));
+}
+
+// ¿El tema coincide con el filtro? `ramas` es la lista de ramas activas;
+// `lenguaje` es un id de lenguaje o 'todos'. Un tema coincide con un
+// lenguaje si tiene ejemplos o ejercicios en él (campo `lenguajes`).
+export function coincideConFiltro(tema, { ramas, lenguaje }) {
+  if (!ramas.includes(tema.rama)) return false;
+  return lenguaje === 'todos' || tema.lenguajes.includes(lenguaje);
+}
