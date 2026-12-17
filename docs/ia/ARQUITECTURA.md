@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: H1 en curso. Ya existen el sitio Starlight y el editor de Python.
+Estado: H1 cerrado (sitio Starlight, editor de Python, animación y deploy). Próximo: H2.
 Se actualiza al cerrar cada hito.
 
 ## Carpetas

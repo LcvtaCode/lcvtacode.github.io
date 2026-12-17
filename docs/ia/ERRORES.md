@@ -22,3 +22,10 @@ Formato de cada entrada (reglas, no relatos; si pasan de 30, agrupar):
   tarea de `npx` el proceso hijo de Node siguió vivo y bloqueaba el archivo.
 - Regla: antes de `npm ci` o de reinstalar, detener los servidores y
   confirmar que no queden procesos `node` del proyecto (por PID).
+
+## E-003 · 2026-12-17 · Commits fuera de las convenciones
+- Qué pasó: todo H1 se commiteó directo en `main` y un commit usó el tipo
+  `ci`, que no está en la lista de CONVENCIONES.md.
+- Causa: no se releyó CONVENCIONES.md antes de commitear.
+- Regla: antes del primer commit de un hito, leer CONVENCIONES.md: trabajar
+  en una rama del hito (`h2-...`) y usar solo los tipos permitidos.
