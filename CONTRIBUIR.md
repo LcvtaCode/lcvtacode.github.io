@@ -17,7 +17,8 @@ Necesitás:
 - [Python](https://www.python.org/) 3.10 o más nuevo, para validar el
   contenido.
 - Opcional: [Node.js](https://nodejs.org/) 24, si querés ver el sitio en tu
-  compu (`npm install` y después `npm run dev`).
+  compu (`npm install` y después `npm run dev`). El mapa se genera con los
+  scripts de Python, así que también necesitás PyYAML instalado (abajo).
 
 Una sola vez, instalá la dependencia de los scripts de Python:
 

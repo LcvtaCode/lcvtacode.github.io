@@ -181,6 +181,58 @@ Formato: contexto, opciones, decisión y consecuencias.
   secretos ni permisos de escritura. El deploy no depende de este workflow:
   conviene exigir el check "Contenido" en la protección de `main`.
 
+## D-016 · 2026-12-17 · El mapa se genera con Python antes de `dev` y `build`
+- Contexto: casilla 1 de H3. El mapa importa `src/generated/mapa.json`,
+  que no se sube al repo (D-013).
+- Opciones: **generarlo con Python antes de `dev` y `build`**; subir el
+  JSON al repo (puede quedar desactualizado, contradice D-013); reescribir el
+  generador en Node (duplica el validador, D-011).
+- Decisión: `scripts/generar-mapa.mjs` busca Python (`python`, `python3` o
+  `py`) y corre `scripts/generar_mapa.py`; va en `predev` y `prebuild`.
+  `deploy.yml` instala Python 3.14 y PyYAML antes de construir.
+- Consecuencias: para ver el sitio hacen falta Python 3.10+ y PyYAML además
+  de Node. Si el contenido tiene errores, el deploy falla en vez de publicar
+  un mapa roto.
+
+## D-017 · 2026-12-17 · Cytoscape.js para dibujar el mapa
+- Contexto: casilla 1 de H3. El mapa necesita nodos, flechas, zoom, arrastre
+  y clics, y va a crecer a decenas de temas.
+- Opciones: **Cytoscape.js con su layout `breadthfirst`** (MIT, sin plugins);
+  Cytoscape + `cytoscape-dagre` (mejor acomodo, una dependencia más); SVG
+  propio en Svelte (cero dependencias, pero zoom y acomodo a mano).
+- Decisión: `cytoscape` solo, cargado únicamente en la página `/mapa/`
+  (`client:only`). La página también lista los temas en HTML, para lectores
+  de pantalla y buscadores, porque el grafo se dibuja en un `<canvas>`.
+- Consecuencias: unos 110 KB comprimidos más, solo en esa página. Si con
+  más temas el acomodo no alcanza, sumar `cytoscape-dagre` en otra decisión.
+
+## D-018 · 2026-12-17 · Estado de cada tema en IndexedDB y dibujado con el relleno
+- Contexto: casilla 3 de H3 (sin empezar, en curso, dominado). H5 va a
+  guardar el progreso completo en IndexedDB.
+- Opciones: **IndexedDB desde ahora con un módulo propio**; `localStorage`
+  ahora y migrar en H5; la biblioteca `idb-keyval`. Para dibujarlo: **el
+  relleno del punto** (vacío, mitad, lleno con ✓) o un color por estado.
+- Decisión: `src/lib/progreso.js` abre la base `lcvtacode` (versión 1) con
+  el almacén `temas`: `{id, estado, actualizado}`. Sin dependencias. El color
+  sigue indicando la rama y el estado se ve en el relleno, así no depende
+  solo del color. Por ahora se marca a mano en una barra debajo del mapa,
+  que en la casilla 4 pasa a ser el panel del tema.
+- Consecuencias: el mapa se colorea un instante después de dibujarse
+  (lectura asíncrona). Si el navegador no deja usar IndexedDB, el mapa anda
+  igual y avisa que no se guarda. H5 suma almacenes subiendo la versión.
+
+## D-019 · 2026-12-17 · La ruta personalizada vive en la dirección de la página
+- Contexto: casillas 5 y 6 de H3 (armar una ruta y compartirla por link).
+- Opciones: **guardarla en `?ruta=` de la dirección**; guardarla en
+  IndexedDB (subir la versión de la base de D-018); no guardarla.
+- Decisión: `src/lib/ruta.js` lee y escribe `/mapa/?ruta=id1,id2` con
+  `history.replaceState` (sin recargar ni sumar pasos al historial). La ruta
+  son las metas más todos sus requisitos, en orden de estudio; los temas ya
+  dominados quedan marcados, no se quitan.
+- Consecuencias: sobrevive a una recarga y compartirla es copiar la
+  dirección. Entrar a `/mapa/` sin `?ruta=` (por ejemplo, desde el menú) la
+  muestra vacía; recordar la última ruta puede sumarse en H5.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

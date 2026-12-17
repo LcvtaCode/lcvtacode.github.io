@@ -1,0 +1,48 @@
+---
+title: Mapa de estudio
+description: Todos los temas de LcvtaCode y qué conviene saber antes de cada uno.
+---
+
+import MapaEstudio from '../../components/MapaEstudio.svelte';
+import { getCollection } from 'astro:content';
+import mapa from '../../generated/mapa.json';
+
+{/* Temas que ya tienen página (por ahora, las de src/content/docs/teoria/).
+    Cuando H4 cree las demás, el botón "Abrir tema" aparece solo. */}
+export const paginas = Object.fromEntries(
+  (await getCollection('docs'))
+    .filter((pagina) => pagina.id.startsWith('teoria/'))
+    .map((pagina) => [pagina.id.slice('teoria/'.length), `/${pagina.id}/`]),
+);
+
+export const nombreDeRama = Object.fromEntries(mapa.ramas.map((rama) => [rama.id, rama.nombre]));
+export const tituloDe = Object.fromEntries(mapa.temas.map((tema) => [tema.id, tema.titulo]));
+
+Cada punto es un tema y su color indica la rama. Las flechas van de lo que
+conviene saber antes hacia el tema que lo usa. Podés acercar, alejar y
+arrastrar el mapa, y filtrar por rama o por lenguaje: lo que no coincide
+queda atenuado, así seguís viendo sus requisitos. Tocá un tema (o elegilo
+debajo del mapa) para ver qué conviene saber antes y marcarlo como sin
+empezar, en curso o dominado: se guarda solo en este navegador. Con
+"Agregar a mi ruta" armás una ruta con los temas que querés aprender y todo
+lo que conviene saber antes, en orden, y con "Copiar link de la ruta" la
+compartís.
+
+<MapaEstudio client:only="svelte" mapa={mapa} paginas={paginas} />
+
+## Todos los temas
+
+<ul>
+  {mapa.temas.map((tema) => (
+    <li data-tema={tema.id}>
+      <strong>{tema.titulo}</strong> ({nombreDeRama[tema.rama]}, {tema.nivel}, {tema.duracion_min} min).{' '}
+      {tema.descripcion}
+      {tema.depende_de.length > 0 && (
+        <> Conviene saber antes: {tema.depende_de.map((id) => tituloDe[id]).join(', ')}.</>
+      )}
+    </li>
+  ))}
+</ul>
+
+{/* Lo muestra el mapa cuando los filtros no dejan ningún tema (BUG-029). */}
+<p data-sin-temas hidden>Ningún tema coincide con los filtros del mapa.</p>

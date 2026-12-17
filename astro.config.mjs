@@ -19,8 +19,9 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/LcvtaCode/lcvtacode.github.io' },
       ],
-      // Menú lateral: por ahora una sola sección generada a partir de la carpeta de teoría.
+      // Menú lateral: el mapa (H3) y la sección generada a partir de la carpeta de teoría.
       sidebar: [
+        { label: 'Mapa de estudio', link: '/mapa/' },
         { label: 'Teoría', items: [{ autogenerate: { directory: 'teoria' } }] },
       ],
     }),

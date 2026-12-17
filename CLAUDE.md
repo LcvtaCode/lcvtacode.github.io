@@ -19,6 +19,7 @@ matemática e IA. Sitio estático, sin servidor, costo cero.
 ## Comandos
 - npm run dev          # servidor local (desde H1)
 - npm run build        # build de producción (desde H1)
+- npm test             # tests de src/lib/ con node:test (desde H3)
 - python scripts/validar_contenido.py   # (desde H2; en Windows también `py`)
 - python scripts/generar_mapa.py        # valida y escribe src/generated/mapa.json
 - python scripts/verificar_ejercicios.py [id]   # ejecuta el código del contenido

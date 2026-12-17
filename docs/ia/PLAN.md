@@ -27,7 +27,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 **Skills:** `frontend-design` (y opcional `theme-factory`), `webapp-testing`.
 **Listo cuando:** abrís el link desde el celular, corrés código Python y ves la animación.
 
-## 👉 H2. Formato del contenido
+## ✅ H2. Formato del contenido (cerrado 2026-12-17)
 **Objetivo:** definir cómo se escribe cada tema, que es la base de todo.
 
 - [x] Esquema YAML de un tema: id, rama, nivel, dependencias, puentes y ejercicios
@@ -39,15 +39,15 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 **Skills:** crear `/validar-contenido` y `/nuevo-tema` ✅ (creadas).
 **Listo cuando:** agregás un tema nuevo con solo crear una carpeta, y el validador avisa si hay errores.
 
-## H3. Mapa de estudio interactivo
+## 👉 H3. Mapa de estudio interactivo
 **Objetivo:** el corazón de la app.
 
-- [ ] Mapa con Cytoscape.js a partir del JSON generado
-- [ ] Filtros por rama y por lenguaje
-- [ ] Colores por estado: sin empezar, en curso, dominado
-- [ ] Clic en un nodo: abre el tema y muestra qué conviene saber antes
-- [ ] Selección de temas y armado de ruta personalizada en orden correcto
-- [ ] Ruta compartible por link
+- [x] Mapa con Cytoscape.js a partir del JSON generado
+- [x] Filtros por rama y por lenguaje
+- [x] Colores por estado: sin empezar, en curso, dominado
+- [x] Clic en un nodo: abre el tema y muestra qué conviene saber antes
+- [x] Selección de temas y armado de ruta personalizada en orden correcto
+- [x] Ruta compartible por link
 
 **Skills:** `frontend-design`, `webapp-testing`.
 **Listo cuando:** elegís 3 temas y la app te arma la ruta con sus requisitos previos.

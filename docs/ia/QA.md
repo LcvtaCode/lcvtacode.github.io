@@ -548,6 +548,194 @@ errores sobre el contenido real; sintaxis compatible con Python 3.10;
 "Contenido" en verde en el pull request #1). 0 defectos abiertos: H2 pasa
 el criterio de aprobación.
 
+## Ronda 5 · 2026-12-17 · H3 completo
+
+**Versión probada:** rama `h3-mapa-interactivo`, commits `f972d98` (mapa) y
+`1db62ff` (CI), sin desplegar: producción sigue en `main`.
+**Entorno:** Windows 11, Node 24.18, npm 11.16, Python 3.14; sitio con
+`npm run preview` (build de producción) en Chromium (panel de Claude) en
+escritorio, 375 px y 320 px, modo oscuro y claro.
+**No cubierto:** producción (H3 no está publicado), el paso de Python de
+`deploy.yml` y el job nuevo "Sitio" del CI (corren recién con el pull request
+o en `main`), Firefox y Safari, un teléfono real (gestos táctiles sobre el
+mapa), lector de pantalla real, un navegador que bloquee IndexedDB (solo el
+test de la función), PyYAML ausente.
+
+### Resumen
+
+| Área | Casos | ✅ | ❌ | ⚠️ |
+|---|---|---|---|---|
+| Criterio "Listo cuando" | 1 | 1 | 0 | 0 |
+| Build, generador y CI | 6 | 5 | 0 | 1 |
+| Mapa: dibujo, filtros y estados | 9 | 5 | 4 | 0 |
+| Panel del tema y ruta | 8 | 8 | 0 | 0 |
+| Accesibilidad y responsive | 6 | 4 | 2 | 0 |
+| Regresión del sitio | 5 | 5 | 0 | 0 |
+| **Total** | **35** | **28** | **6** | **1** |
+
+**Defectos:** 0 críticos · 0 altos · 2 medios · 4 bajos.
+**Veredicto:** H3 cumple su objetivo y su "Listo cuando". **Pasa el criterio
+de aprobación** en críticos y altos; los 2 medios necesitan decisión.
+Recomiendo arreglar BUG-024 y BUG-025 ya (son chicos y afectan a cualquiera
+que use el mapa) y los bajos en el mismo pull request.
+
+### Matriz de pruebas
+
+#### Criterio "Listo cuando"
+| ID | Caso | Resultado |
+|---|---|---|
+| L-01 | Elegir Búsqueda binaria, Tokenización y Logaritmos: la ruta suma Bucles y Listas, en orden, con número de paso en el mapa | ✅ |
+
+#### Build, generador y CI
+| ID | Caso | Resultado |
+|---|---|---|
+| G-01 | `npm ci` con los servidores apagados (E-002) | ✅ |
+| G-02 | `npm run build`: genera el mapa en el prebuild, 4 páginas | ✅ |
+| G-03 | `npm test` (19), `python -m unittest discover tests`, validador y verificador | ✅ |
+| G-04 | Sin Python en el PATH: "No encontré Python 3… instalá Python 3.10+…", sale con 1 | ✅ |
+| G-05 | Tema con un requisito que no existe: el build se corta con el error del validador y `mapa.json` no se toca (se restauró con `git checkout`) | ✅ |
+| G-06 | El mensaje de error del generador sugiere instalar PyYAML aunque el error sea otro | ⚠️ ruido menor; ver Observaciones |
+
+#### Mapa: dibujo, filtros y estados
+| ID | Caso | Resultado |
+|---|---|---|
+| M-01 | Cada tema queda debajo de todos sus requisitos (nivel por el más profundo) | ✅ |
+| M-02 | Filtro de rama y de lenguaje combinados: atenúa en el mapa, oculta en la lista, "Se resaltan N de 5" | ✅ |
+| M-03 | Todas las ramas apagadas | ❌ BUG-029 |
+| M-04 | Marcar estados y recargar: se mantienen (IndexedDB) | ✅ |
+| M-05 | 31 clics seguidos entre estados: se guarda el último | ✅ |
+| M-06 | Cambio de tema claro/oscuro con el mapa abierto: recalcula colores | ✅ |
+| M-07 | Contraste de los puntos en el tema claro | ❌ BUG-024 |
+| M-08 | Rueda del mouse sobre el mapa | ❌ BUG-025 |
+| M-09 | Cambiar el tamaño de la ventana después de cargar | ❌ BUG-026 |
+
+#### Panel del tema y ruta
+| ID | Caso | Resultado |
+|---|---|---|
+| R-01 | Panel: datos, estado, requisitos (con indirectos) y temas relacionados | ✅ |
+| R-02 | Tocar un requisito en el panel lo elige | ✅ |
+| R-03 | "Abrir tema" solo en Búsqueda binaria; el resto dice "llega pronto" | ✅ |
+| R-04 | `?ruta=` con HTML, ids repetidos, mayúsculas y `../../etc`: queda `?ruta=bucles`, sin elementos inyectados | ✅ |
+| R-05 | Recargar con `?ruta=`: misma ruta y números en el mapa | ✅ |
+| R-06 | "Vaciar ruta" deja la dirección en `/mapa/` | ✅ |
+| R-07 | Copiar link: con portapapeles simulado copia la dirección; sin permiso muestra el link para copiar a mano | ✅ |
+| R-08 | Aviso de ruta compartida: aparece con `?ruta=`, no al armar la propia, se cierra con "Entendido" | ✅ |
+
+#### Accesibilidad y responsive
+| ID | Caso | Resultado |
+|---|---|---|
+| A-01 | Recorrido con Tab: ramas, lenguaje, centrar, tema, en orden y con foco visible | ✅ |
+| A-02 | Sin desborde horizontal a 375 px y 320 px | ✅ |
+| A-03 | Selector "Tema" a 320 px | ❌ BUG-027 |
+| A-04 | Orden de los títulos de la página | ❌ BUG-028 |
+| A-05 | Contraste de "Abrir tema" (blanco sobre `#3d50f5` en claro) | ✅ |
+| A-06 | Estado de los temas sin depender del color (relleno y texto) | ✅ |
+
+#### Regresión del sitio
+| ID | Caso | Resultado |
+|---|---|---|
+| S-01 | Portada con el botón "Ver el mapa de estudio" y el menú con "Mapa de estudio" | ✅ |
+| S-02 | Editor: ejecutar el ejemplo da "Resultado: 5" | ✅ |
+| S-03 | Animación: avanzar pasos ("Paso 3 de 7") | ✅ |
+| S-04 | 404 con título "404 \| LcvtaCode" | ✅ |
+| S-05 | Búsqueda (Ctrl+K) "tokenización" encuentra el mapa | ✅ |
+
+### Defectos
+
+### BUG-024 · Media · Puntos de Algoritmos y Matemática con poco contraste en el tema claro
+- Dónde: `src/components/MapaEstudio.svelte` (`COLORES`), tema claro.
+- Pasos: abrir `/mapa/` en tema claro y mirar Búsqueda binaria o Logaritmos sin empezar.
+- Esperado: borde del punto (y tilde de "dominado") con contraste de al menos 3:1 contra el fondo (WCAG 1.4.11).
+- Obtenido: sobre blanco, Algoritmos `#f59e0b` da 2,15:1 y Matemática `#10b981` 2,54:1; el tilde blanco sobre esos rellenos, igual.
+- Causa probable: una sola paleta para los dos temas.
+- Propuesta: un tono más oscuro de cada rama en el tema claro (por ejemplo `#b45309` y `#047857`, 5:1 o más), elegido según `data-theme` igual que el texto.
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
+
+### BUG-025 · Media · La rueda del mouse sobre el mapa no deja bajar por la página
+- Dónde: `/mapa/`, escritorio.
+- Pasos: bajar con la rueda; cuando el puntero pasa por el mapa, seguir bajando.
+- Esperado: la página sigue bajando; el zoom, con una acción explícita.
+- Obtenido: la página se frena (`scrollY` igual antes y después) y el mapa se aleja.
+- Causa probable: Cytoscape usa la rueda para el zoom (`userZoomingEnabled`).
+- Propuesta: zoom con Ctrl + rueda (y pellizco en el celular) más botones + y −; la rueda sola, para la página.
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
+
+### BUG-026 · Baja · El mapa no se reacomoda al cambiar el tamaño de la ventana
+- Dónde: `/mapa/`.
+- Pasos: cargar el mapa en escritorio y pasar a 375 px (o girar el celular).
+- Esperado: el mapa entra completo en el recuadro.
+- Obtenido: queda cortado a la derecha hasta tocar "Centrar mapa".
+- Causa probable: `fit` solo se hace al cargar.
+- Propuesta: escuchar el evento `resize` de Cytoscape y reencuadrar si el usuario no movió ni hizo zoom.
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
+
+### BUG-027 · Baja · El selector "Tema" se pasa del recuadro a 320 px
+- Dónde: panel del tema, 320 px.
+- Pasos: abrir `/mapa/` a 320 px.
+- Esperado: el selector entra en el recuadro.
+- Obtenido: termina en x = 305 y el recuadro en 304 (también se come el margen interno).
+- Causa probable: la opción "Elegí uno (o tocalo en el mapa)" fija el ancho mínimo del `<select>`.
+- Propuesta: `max-width: 100%` en el selector y un texto más corto ("Elegí un tema").
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
+
+### BUG-028 · Baja · Los títulos saltan de h1 a h3
+- Dónde: `/mapa/`.
+- Pasos: listar los títulos de la página.
+- Esperado: h1 → h2 → h3.
+- Obtenido: h1 "Mapa de estudio" → h3 "Búsqueda binaria" / "Mi ruta" → h2 "Todos los temas".
+- Causa probable: el panel usa h3 y h4 y está antes del primer h2.
+- Propuesta: subir un nivel los títulos del componente (h2 y h3).
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
+
+### BUG-029 · Baja · Con todas las ramas apagadas, "Todos los temas" queda vacío sin explicación
+- Dónde: lista de temas debajo del mapa.
+- Pasos: apagar las 4 ramas.
+- Esperado: un texto como "Ningún tema coincide con los filtros", igual que en el mapa.
+- Obtenido: el título "Todos los temas" sin nada debajo.
+- Causa probable: el filtro oculta los `<li>` pero no avisa.
+- Propuesta: mostrar un aviso debajo del título cuando no queda ninguno visible.
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
+
+### Observaciones (no son defectos)
+- **Ruta propia y aviso de ruta compartida:** al recargar la ruta propia
+  también aparece el aviso, porque la página no sabe quién armó el link. Se
+  cierra con un clic (aceptado al hacer la casilla 6).
+- **El mapa no se maneja con teclado** (zoom y arrastre); todo lo demás sí,
+  con el selector "Tema". Aceptable mientras haya pocos temas.
+- **Dos pestañas abiertas:** cada una muestra el progreso que leyó al
+  cargar; marcar en una no actualiza la otra hasta recargar.
+- **`npm run dev` no regenera el mapa** si se edita `content/` con el
+  servidor corriendo: hay que reiniciarlo. Conviene decirlo en CONTRIBUIR.
+- **G-06:** el pedido de instalar PyYAML aparece aunque el error sea del
+  contenido; podría mostrarse solo si el texto incluye `No module named 'yaml'`.
+- **Editor antes de cargarse** (desde H1): se carga recién cuando aparece en
+  pantalla (`client:visible`); un clic en "Ejecutar" antes de eso se pierde.
+  En la prueba S-02 pasó al hacer clic apenas se movió la página; para una
+  persona la ventana es muy corta.
+
+## Ronda 6 · 2026-12-17 · Verificación de arreglos de H3
+
+**Versión probada:** rama `h3-mapa-interactivo`, commit `b801418`, con
+`npm run preview` en Chromium (panel de Claude): escritorio, 375 px y
+320 px, tema claro y oscuro (cambiados con el selector de Starlight).
+
+| Defecto | Prueba repetida | Resultado |
+|---|---|---|
+| BUG-024 | Tema claro: puntos y leyenda en `#2563eb`, `#b45309`, `#047857` y `#9333ea` (5:1 o más sobre blanco); tema oscuro, la paleta de antes. El tilde de "dominado" usa el color del fondo: blanco en claro, oscuro en oscuro (también arregla el tilde blanco sobre ámbar del oscuro). | ✅ |
+| BUG-025 | Rueda sobre el mapa: la página baja de 369 a 669 px y el mapa no cambia. Ctrl + rueda (evento simulado): el mapa se acerca y la página no se mueve. Botones + y − y el texto "Para acercar: Ctrl + rueda, pellizcar o + y −". | ✅ |
+| BUG-026 | "Centrar mapa" y pasar a 375 px: el mapa se reencuadra completo. Acercar con + y pasar a 320 px: respeta el zoom del usuario. | ✅ |
+| BUG-027 | 320 px: el selector termina en x = 217, dentro del recuadro (límite interno 288), vacío y con "Búsqueda binaria" elegido. Opción "Elegí un tema". | ✅ |
+| BUG-028 | Títulos: h1 Mapa de estudio → h2 Búsqueda binaria → h3 Conviene saber antes / Temas relacionados → h2 Mi ruta → h2 Todos los temas. | ✅ |
+| BUG-029 | Aviso oculto al cargar, visible con las 4 ramas apagadas ("Ningún tema coincide con los filtros del mapa.") y oculto al volver a prenderlas. | ✅ |
+
+**Regresión:** `npm run build` (4 páginas), `npm test` (19), consola sin
+errores en las pruebas.
+**No cubierto:** pellizco real en un celular y en un trackpad (solo el
+evento con `ctrlKey`, que es como lo envían los navegadores).
+
+**Veredicto:** 6 de 6 defectos verificados. 0 defectos abiertos: H3 pasa el
+criterio de aprobación.
+
 ---
 
 ## Lista de regresión (correr antes de aprobar cada hito)
@@ -564,3 +752,5 @@ el criterio de aprobación.
 8. Contenido (desde H2): `python -m unittest discover tests`,
    `python scripts/validar_contenido.py` y
    `python scripts/verificar_ejercicios.py` sin errores.
+9. Mapa (desde H3): `npm test`; en `/mapa/`, filtrar, marcar un estado y
+   recargar, armar una ruta de 3 temas, recargar con `?ruta=` y copiar el link.
