@@ -1,0 +1,22 @@
+id: listas-predecir
+tipo: predecir
+lenguaje: python
+enunciado: >
+  ¿Qué imprime este programa?
+codigo: |
+  frutas = ["pera", "uva", "kiwi"]
+  frutas.append("mango")
+  print(len(frutas))
+  print(frutas[0], frutas[-1])
+  print(frutas[1:3])
+salida_esperada: |
+  4
+  pera mango
+  ['uva', 'kiwi']
+pistas:
+  - append agrega al final, así que la lista pasa a tener cuatro frutas.
+  - El índice -1 es el último elemento, y [1:3] llega hasta antes de la posición 3.
+solucion: >
+  Después del append la lista es ["pera", "uva", "kiwi", "mango"], con 4
+  elementos. frutas[0] es "pera" y frutas[-1] es "mango". La porción [1:3]
+  toma las posiciones 1 y 2: ['uva', 'kiwi'].

@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: H1 en curso. Ya existen el sitio Starlight y el editor de Python.
+Estado: H2 terminado (formato del contenido, scripts de Python y CI de contenido). Próximo: H3.
 Se actualiza al cerrar cada hito.
 
 ## Carpetas
@@ -8,17 +8,25 @@ Se actualiza al cerrar cada hito.
 lcvtacode/
   CLAUDE.md, AGENTS.md     # contexto para agentes de IA
   docs/ia/                 # memoria, errores, plan, decisiones, etc.
-  .claude/skills/          # skills del proyecto
+  .claude/skills/          # skills del proyecto: inicio-sesion, cierre-sesion,
+                           # validar-contenido y nuevo-tema (H2)
   content/                 # (H2) temas en Markdown + YAML, una carpeta por tema
-    <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml
+    <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml   # ver "Formato del contenido"
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
     copiar-pyodide.mjs     # (H1) copia Pyodide a public/pyodide/ antes de dev/build
+    validar_contenido.py   # (H2) revisa content/ contra el esquema (D-011, D-012)
+    generar_mapa.py        # (H2) valida y escribe src/generated/mapa.json (D-013)
+    verificar_ejercicios.py # (H2) ejecuta el código del contenido: ¿da bien?
+  tests/                   # (H2) tests de los scripts de Python (unittest)
+  requirements.txt         # (H2) dependencias de Python: PyYAML
   src/                     # (H1) sitio Astro + Starlight
     content/docs/          # páginas de Starlight (teoría, por ahora)
+    generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, mapa)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
+                           # contenido.yml: tests, validador y verificador (H2)
 ```
 
 ## Flujo de datos (previsto)
@@ -27,3 +35,89 @@ lcvtacode/
 3. Astro construye páginas estáticas; los componentes Svelte se hidratan
    en el navegador.
 4. El progreso del usuario vive en IndexedDB (sin servidor).
+
+El validador de Python es la única fuente de verdad del esquema: Astro no
+lo repite, consume el JSON que generan los scripts (D-011).
+
+## Formato del contenido (H2, D-011)
+
+```text
+content/<rama>/<tema>/
+  tema.yaml          # metadatos del tema (único lugar donde viven)
+  teoria.md          # Markdown puro: sin frontmatter ni imports
+  ejercicios/        # un archivo por ejercicio, ordenados por el número
+    01-predecir.yaml
+    02-implementar.yaml
+```
+
+### `tema.yaml`
+
+| Campo | Obligatorio | Valor |
+|---|---|---|
+| `id` | sí | kebab-case, igual al nombre de la carpeta, único en todo el sitio |
+| `titulo` | sí | texto |
+| `descripcion` | sí | una oración (tooltip del mapa y descripción de la página) |
+| `rama` | sí | `lenguajes`, `algoritmos`, `matematica` o `ia`; igual a la carpeta padre |
+| `nivel` | sí | `principiante`, `intermedio` o `avanzado` |
+| `duracion_min` | sí | entero positivo |
+| `depende_de` | no | lista de ids de cualquier rama; definen el orden; sin ciclos |
+| `puentes` | no | lista de `{tema, motivo}`; `tema` es de **otra** rama |
+| `lenguajes` | no | subconjunto de `python`, `javascript`, `c` |
+| `visualizador` | no | nombre de un componente de `src/components/` |
+
+Puentes: se declaran en uno solo de los dos temas (cualquiera) y el mapa los
+dibuja sin flecha. Declarar el mismo puente en los dos lados es un error.
+
+```yaml
+id: busqueda-binaria
+titulo: Búsqueda binaria
+descripcion: Encontrar un valor en una lista ordenada descartando la mitad en cada paso.
+rama: algoritmos
+nivel: principiante
+duracion_min: 30
+depende_de: [bucles, listas]
+puentes:
+  - tema: logaritmos
+    motivo: La cantidad de pasos crece como log₂(n).
+lenguajes: [python, javascript, c]
+visualizador: AnimacionBusquedaBinaria
+```
+
+### Ejercicios (`ejercicios/NN-*.yaml`)
+
+| Campo | Obligatorio | Valor |
+|---|---|---|
+| `id` | sí | único en todo el sitio; conviene empezarlo con el id del tema |
+| `tipo` | sí | `predecir`, `completar`, `bug`, `traducir` o `implementar` |
+| `lenguaje` | sí | `python`, `javascript` o `c` |
+| `enunciado` | sí | texto (Markdown) |
+| `codigo_inicial` | en los demás | código que ve el usuario: en `completar` marca los huecos con `___`; en `bug` trae el error; en `traducir` es el código de partida, en `lenguaje_origen` |
+| `codigo` | en `predecir` | programa cuya salida hay que adivinar |
+| `salida_esperada` | en `predecir` | texto exacto que imprime `codigo` |
+| `funcion` | en los demás | nombre de la función que llaman las pruebas |
+| `pruebas` | en los demás | lista de `{entrada, salida}`; `entrada` es la lista de argumentos |
+| `lenguaje_origen` | en `traducir` | lenguaje del código de partida |
+| `pistas` | no | lista de textos, de la más suave a la más directa |
+| `solucion` | sí | código o explicación que se muestra al final |
+
+El número del nombre del archivo da el orden. H4 puede sumar campos al
+hacer el corrector; quitar o renombrar campos requiere una decisión nueva.
+
+### JSON del mapa (`src/generated/mapa.json`, D-013)
+
+```json
+{
+  "version": 1,
+  "ramas": [{ "id": "lenguajes", "nombre": "Lenguajes" }],
+  "temas": [{
+    "id": "busqueda-binaria", "titulo": "…", "descripcion": "…",
+    "rama": "algoritmos", "nivel": "principiante", "duracion_min": 30,
+    "depende_de": ["bucles", "listas"], "lenguajes": ["c", "javascript", "python"],
+    "visualizador": "AnimacionBusquedaBinaria", "ejercicios": 2
+  }],
+  "puentes": [{ "a": "busqueda-binaria", "b": "logaritmos", "motivo": "…" }]
+}
+```
+
+Todo va ordenado; `visualizador` es `null` si el tema no tiene; en cada
+puente, `a` es el id que va primero alfabéticamente.

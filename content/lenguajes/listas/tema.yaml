@@ -1,0 +1,9 @@
+id: listas
+titulo: Listas
+descripcion: Guardar varios valores en orden y recorrerlos con un bucle.
+rama: lenguajes
+nivel: principiante
+duracion_min: 30
+depende_de:
+  - bucles
+lenguajes: [python, javascript, c]

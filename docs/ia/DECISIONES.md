@@ -93,6 +93,94 @@ Formato: contexto, opciones, decisión y consecuencias.
     `--sl-color-text-invert` (contraste AA en los dos temas).
 - Consecuencias: ver QA.md ronda 2.
 
+## D-011 · 2026-12-17 · Esquema de un tema y de sus ejercicios
+- Contexto: casilla 1 de H2. El ejemplo del plan original declaraba los
+  puentes desde el algoritmo, mientras el glosario los dibuja desde la
+  matemática; y la teoría de H1 importaba componentes dentro del Markdown.
+- Opciones y elección (detalle en ARQUITECTURA.md, "Formato del contenido"):
+  - Puentes: lista de ids o **objetos `{tema, motivo}`** → objetos, para que
+    el mapa muestre dónde se aplica algo. Se declaran en un solo lado y se
+    dibujan sin flecha; repetirlo en los dos lados es error.
+  - `id`: derivado de la carpeta o **explícito y validado contra la
+    carpeta** → explícito. Ids únicos en todo el sitio, sin prefijo de rama.
+  - Ejercicios: lista en `tema.yaml` o **un archivo por ejercicio en
+    `ejercicios/`** → archivos, ordenados por el número del nombre.
+  - Teoría: MDX con imports o **Markdown puro** → Markdown puro; la página
+    del tema agrega visualizador y práctica a partir de `tema.yaml` (H4).
+- Consecuencias: el validador de Python es la única fuente de verdad y Astro
+  consume el JSON generado (no se duplica el esquema en Zod). Mientras no se
+  conecte `content/` al sitio, la teoría de búsqueda binaria existe en dos
+  lugares: `src/content/docs/` (la que se publica) y `content/` (la fuente
+  nueva). Cómo lee Astro `content/` se decide en la casilla 3.
+
+## D-012 · 2026-12-17 · PyYAML para los scripts de contenido
+- Contexto: casilla 2 de H2. Python no trae un lector de YAML incluido.
+- Opciones: PyYAML (estándar de hecho, ya instalado); ruamel.yaml (guarda
+  comentarios y números de línea, pero es más pesado y su API es más
+  compleja); escribir los temas en JSON (sin dependencia, pero peor para
+  quien escribe contenido).
+- Decisión: PyYAML ≥ 6, declarado en `requirements.txt`. Se usa
+  `safe_load` con un cargador que rechaza claves repetidas (PyYAML las pisa
+  sin avisar).
+- Consecuencias: quien valide contenido corre una vez
+  `python -m pip install -r requirements.txt`. Los tests del validador usan
+  `unittest` de la biblioteca estándar, sin dependencias extra.
+
+## D-013 · 2026-12-17 · JSON del mapa generado y sin subir al repo
+- Contexto: casilla 3 de H2. El mapa (H3) necesita los temas, sus
+  dependencias y los puentes en un solo archivo.
+- Opciones:
+  - JSON subido al repo (`src/data/`): Astro no necesita Python para
+    construir, pero el archivo puede quedar desactualizado respecto de
+    `content/`.
+  - **JSON generado en `src/generated/mapa.json`, ignorado por git**: nunca
+    se desactualiza; a cambio, el build va a necesitar Python + PyYAML.
+  - JSON en `public/` para pedirlo con `fetch`: solo serviría del lado del
+    navegador; importarlo en Astro también permite páginas estáticas
+    (requisitos previos, rutas).
+- Decisión: `scripts/generar_mapa.py` valida primero (reusa
+  `validar_contenido.py`) y solo escribe si no hay errores. Formato
+  versionado (`version: 1`): `ramas`, `temas` (con `depende_de` y cantidad
+  de `ejercicios`) y `puentes` como `{a, b, motivo}` con `a < b`, sin
+  dirección. Salida ordenada, UTF-8 y LF: misma entrada, mismo archivo.
+- Consecuencias: conectar el script al build (`prebuild` y
+  `actions/setup-python` en `deploy.yml`) queda para H3, cuando el mapa se
+  use; hacerlo ahora rompería el build, porque el contenido referencia temas
+  que todavía no existen. Cómo se arman las páginas de teoría desde
+  `content/` (pendiente de D-011) pasa a H4, junto con la página de tema.
+
+## D-014 · 2026-12-17 · Licencias: MIT para el código, CC BY-SA 4.0 para el contenido
+- Contexto: el repo es público y CONTRIBUIR.md invita a sumar temas, pero no
+  tenía licencia: sin una, nadie puede reusar nada y los aportes no tienen
+  términos claros.
+- Opciones: código con MIT, Apache 2.0 o GPL 3.0; contenido con CC BY-SA
+  4.0, CC BY 4.0 o la misma licencia del código.
+- Decisión: **MIT** para el código (la más simple, facilita contribuir) y
+  **CC BY-SA 4.0** para el contenido educativo de `content/` y
+  `src/content/docs/` (como Wikipedia: se puede adaptar, pero las
+  adaptaciones siguen libres).
+- Consecuencias: `LICENSE` (MIT) en la raíz y `content/LICENSE.md` con un
+  resumen y el enlace al texto legal oficial; `package.json` declara MIT.
+  Quien abre un pull request acepta esas licencias (CONTRIBUIR.md). No se
+  puede copiar material con licencias incompatibles (por ejemplo, de libros
+  con todos los derechos reservados).
+
+## D-015 · 2026-12-17 · Verificador en subproceso y CI de contenido
+- Contexto: QA ronda 3 (BUG-015, BUG-016 y BUG-017). El verificador corría
+  el código del contenido en el mismo proceso, y nada lo corría en GitHub.
+- Opciones: límite de tiempo con hilos o señales (las señales no andan en
+  Windows) o **un subproceso por ejecución**; CI dentro de `deploy.yml`
+  (solo en `main`) o **un workflow aparte en pull requests y push a `main`**.
+- Decisión: `scripts/verificar_ejercicios.py` corre cada programa en un
+  subproceso con límite de 5 s y sin `input()` (como el editor, D-007).
+  `.github/workflows/contenido.yml` corre tests, validador, verificador y
+  generador con Python 3.10 (mínimo de CONTRIBUIR) y 3.14, con permisos de
+  solo lectura.
+- Consecuencias: verificar todo tarda unos segundos más (un proceso por
+  ejercicio). Un pull request de un fork ejecuta su código en CI sin
+  secretos ni permisos de escritura. El deploy no depende de este workflow:
+  conviene exigir el check "Contenido" en la protección de `main`.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

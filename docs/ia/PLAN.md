@@ -16,7 +16,7 @@ con 👉.
 **Listo cuando:** subís el repositorio a GitHub desde tu compu y, al abrir
 Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 
-## 👉 H1. Prototipo para validar el stack
+## ✅ H1. Prototipo para validar el stack (cerrado 2026-12-17)
 **Objetivo:** comprobar que todo funciona junto antes de invertir tiempo.
 
 - [x] Sitio Astro + Starlight con una página de teoría en Markdown
@@ -27,16 +27,16 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 **Skills:** `frontend-design` (y opcional `theme-factory`), `webapp-testing`.
 **Listo cuando:** abrís el link desde el celular, corrés código Python y ves la animación.
 
-## H2. Formato del contenido
+## 👉 H2. Formato del contenido
 **Objetivo:** definir cómo se escribe cada tema, que es la base de todo.
 
-- [ ] Esquema YAML de un tema: id, rama, nivel, dependencias, puentes y ejercicios
-- [ ] Script de Python que valida todos los temas (ids únicos, dependencias que existen, sin ciclos)
-- [ ] Script que genera el JSON del mapa a partir del contenido
-- [ ] 5 temas de ejemplo escritos completos
-- [ ] Guía `CONTRIBUIR.md` para que otros puedan sumar temas
+- [x] Esquema YAML de un tema: id, rama, nivel, dependencias, puentes y ejercicios
+- [x] Script de Python que valida todos los temas (ids únicos, dependencias que existen, sin ciclos)
+- [x] Script que genera el JSON del mapa a partir del contenido
+- [x] 5 temas de ejemplo escritos completos
+- [x] Guía `CONTRIBUIR.md` para que otros puedan sumar temas
 
-**Skills:** crear `/validar-contenido` y `/nuevo-tema`.
+**Skills:** crear `/validar-contenido` y `/nuevo-tema` ✅ (creadas).
 **Listo cuando:** agregás un tema nuevo con solo crear una carpeta, y el validador avisa si hay errores.
 
 ## H3. Mapa de estudio interactivo

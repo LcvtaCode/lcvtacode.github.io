@@ -1,0 +1,35 @@
+id: busqueda-binaria-implementar
+tipo: implementar
+lenguaje: python
+enunciado: >
+  Escribí busqueda_binaria(lista, objetivo) que devuelva el índice del
+  objetivo en la lista ordenada, o -1 si no está.
+codigo_inicial: |
+  def busqueda_binaria(lista, objetivo):
+      pass
+funcion: busqueda_binaria
+pruebas:
+  - entrada: [[1, 3, 5, 7, 9], 7]
+    salida: 3
+  - entrada: [[1, 3, 5, 7, 9], 4]
+    salida: -1
+  - entrada: [[2], 2]
+    salida: 0
+  - entrada: [[], 5]
+    salida: -1
+pistas:
+  - Mirá el elemento del medio.
+  - Si es menor que el objetivo, descartá la mitad izquierda.
+  - El bucle sigue mientras izq <= der.
+solucion: |
+  def busqueda_binaria(lista, objetivo):
+      izq, der = 0, len(lista) - 1
+      while izq <= der:
+          medio = (izq + der) // 2
+          if lista[medio] == objetivo:
+              return medio
+          elif lista[medio] < objetivo:
+              izq = medio + 1
+          else:
+              der = medio - 1
+      return -1

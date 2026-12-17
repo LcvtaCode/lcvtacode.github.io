@@ -1,0 +1,32 @@
+id: logaritmos-implementar
+tipo: implementar
+lenguaje: python
+enunciado: >
+  Escribí log2_entero(n) que, para un entero n mayor o igual a 1, devuelva
+  la parte entera de log₂(n): cuántas veces se puede dividir n por 2
+  (división entera) hasta llegar a 1. No uses el módulo math.
+codigo_inicial: |
+  def log2_entero(n):
+      pass
+funcion: log2_entero
+pruebas:
+  - entrada: [1]
+    salida: 0
+  - entrada: [2]
+    salida: 1
+  - entrada: [8]
+    salida: 3
+  - entrada: [40]
+    salida: 5
+  - entrada: [1000]
+    salida: 9
+pistas:
+  - Usá un contador que empiece en 0.
+  - Mientras n sea mayor que 1, dividilo con // 2 y sumá 1 al contador.
+solucion: |
+  def log2_entero(n):
+      pasos = 0
+      while n > 1:
+          n = n // 2
+          pasos += 1
+      return pasos

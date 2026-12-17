@@ -1,0 +1,29 @@
+id: tokenizacion-implementar
+tipo: implementar
+lenguaje: python
+enunciado: >
+  Escribí detokenizar(ids, vocabulario), que haga el camino inverso: reciba
+  una lista de ids y devuelva el texto, con las palabras separadas por un
+  espacio.
+codigo_inicial: |
+  def detokenizar(ids, vocabulario):
+      pass
+funcion: detokenizar
+pruebas:
+  - entrada: [[1, 2], ["<desc>", "hola", "mundo"]]
+    salida: hola mundo
+  - entrada: [[2, 2, 1], ["<desc>", "hola", "mundo"]]
+    salida: mundo mundo hola
+  - entrada: [[0, 1], ["<desc>", "hola", "mundo"]]
+    salida: <desc> hola
+  - entrada: [[], ["<desc>", "hola", "mundo"]]
+    salida: ""
+pistas:
+  - vocabulario[i] es el token cuyo id es i.
+  - Juntá los tokens en una lista y unilos con " ".join(lista).
+solucion: |
+  def detokenizar(ids, vocabulario):
+      palabras = []
+      for i in ids:
+          palabras.append(vocabulario[i])
+      return " ".join(palabras)

@@ -1,0 +1,10 @@
+id: logaritmos
+titulo: Logaritmos
+descripcion: La operación inversa de la potencia, que cuenta cuántas veces se multiplica o divide por la base.
+rama: matematica
+nivel: principiante
+duracion_min: 25
+# Los ejercicios usan while para dividir paso a paso.
+depende_de:
+  - bucles
+lenguajes: [python]

@@ -293,6 +293,261 @@ consola sin errores.
 
 **Veredicto:** 0 defectos abiertos. H1 pasa el criterio de aprobación.
 
+## Ronda 3 · 2026-12-17 · H2 completo
+
+**Versión probada:** rama `h2-formato-contenido`, commit `b95663c` (sin
+desplegar: producción sigue en `main`).
+**Entorno:** Windows 11, Python 3.14, PyYAML 6.0.3, Node 24.18; sitio con
+`npm run preview` (build de producción) en Chromium (panel de Claude).
+**Cómo se probó:** cada caso armó una copia de `content/` en una carpeta
+temporal, le metió un cambio y corrió el script correspondiente; los casos
+de la rama real se corrieron sobre el repo sin modificarlo.
+**No cubierto:** Python 3.10 en ejecución (solo se comprobó que la
+sintaxis es válida para 3.10), macOS y Linux, el flujo real de fork y pull
+request, producción.
+
+### Resumen
+
+| Área | Casos | ✅ | ❌ | ⚠️ |
+|---|---|---|---|---|
+| Criterio "Listo cuando" | 2 | 2 | 0 | 0 |
+| Validador (entradas inválidas) | 22 | 11 | 11 | 0 |
+| Generador del mapa | 3 | 2 | 0 | 1 |
+| Verificador de ejercicios | 6 | 2 | 3 | 1 |
+| Tests y automatización | 3 | 2 | 1 | 0 |
+| Contenido y documentación | 5 | 4 | 1 | 0 |
+| Regresión del sitio | 7 | 5 | 0 | 2 |
+| **Total** | **48** | **28** | **16** | **4** |
+
+**Defectos:** 0 críticos · 0 altos · 4 medios · 6 bajos.
+**Veredicto:** H2 cumple su objetivo y su "Listo cuando". **Pasa el criterio
+de aprobación** en críticos y altos, pero los 4 medios necesitan decisión
+(arreglar ya o agendar). Recomiendo arreglar BUG-014, BUG-015 y BUG-016 ya
+(son chicos y afectan justo a quien contribuye) y BUG-017 también, porque
+sin él nada impide que un pull request rompa el contenido.
+
+### Matriz de pruebas
+
+#### Criterio "Listo cuando"
+| ID | Caso | Resultado |
+|---|---|---|
+| L-01 | Crear solo la carpeta `content/algoritmos/recursion/`: el validador avisa | ✅ "cada tema necesita un tema.yaml", código 1 |
+| L-02 | Tema mínimo según CONTRIBUIR: valida y aparece en el mapa | ✅ 6 temas, `recursion` en `mapa.json` |
+
+#### Validador (entradas inválidas)
+| ID | Caso | Resultado |
+|---|---|---|
+| V-01 | `tema.yaml` vacío | ✅ "debe contener campos" |
+| V-02 | `tema.yaml` con BOM (Bloc de notas) | ✅ se lee bien |
+| V-03 | `tema.yaml` y ejercicio con CRLF | ✅ se leen bien |
+| V-04 | `teoria.md` en Latin-1 | ✅ "no está guardado en UTF-8" |
+| V-05 | `tema.yml` en vez de `tema.yaml` | ❌ BUG-018 |
+| V-06 | `teoria.mdx` en vez de `teoria.md` | ❌ BUG-018 |
+| V-07 | `rama: [algoritmos]` | ❌ BUG-014 |
+| V-08 | `nivel: [intermedio]` | ❌ BUG-014 |
+| V-09 | `lenguajes: [[python]]` | ❌ BUG-014 |
+| V-10 | `tipo: [predecir]` en un ejercicio | ❌ BUG-014 |
+| V-11 | `lenguaje: {a: 1}` en un ejercicio | ❌ BUG-014 |
+| V-12 | `depende_de:` sin valor | ✅ "debe ser una lista de ids" |
+| V-13 | `titulo: no` (YAML lo lee como falso) | ✅ "debe ser un texto no vacío" |
+| V-14 | Tema que depende de sí mismo | ❌ BUG-019 |
+| V-15 | Carpeta e id `Recursion` (mayúscula) | ✅ "kebab-case" |
+| V-16 | Clave repetida dentro de una prueba | ✅ "la clave 'entrada' está repetida" (línea 9) |
+| V-17 | Ejercicio `01-p.yml` | ❌ BUG-018 |
+| V-18 | `id: 123` (número) | ✅ "kebab-case (vale 123)" |
+| V-19 | `duracion_min: 40.5` | ✅ "entero positivo" |
+| V-20 | Puente a sí mismo | ✅ "debe ir a un tema de otra rama" |
+| V-21 | `ejercicios` es un archivo, no una carpeta | ❌ BUG-020 |
+| V-22 | YAML con tabulación | ❌ BUG-021 |
+
+#### Generador del mapa
+| ID | Caso | Resultado |
+|---|---|---|
+| G-01 | Contenido inválido con un `mapa.json` anterior | ⚠️ no escribe y sale con 1, pero el archivo viejo queda (ver observaciones) |
+| G-02 | Correrlo desde otra carpeta (`cd /`) | ✅ usa las rutas del repo |
+| G-03 | Dos corridas y puente declarado en cualquiera de los lados | ✅ mismo archivo byte a byte (tests) |
+
+#### Verificador de ejercicios
+| ID | Caso | Resultado |
+|---|---|---|
+| X-01 | `bug` cuyo código inicial tiene un bucle infinito | ❌ BUG-015 |
+| X-02 | `predecir` que usa `input()` | ❌ BUG-016 |
+| X-03 | Solución que devuelve `True` cuando se espera `1` | ⚠️ pasa (`True == 1` en Python); decidir en H4 |
+| X-04 | Bloque de teoría que muestra un error a propósito | ❌ BUG-022 |
+| X-05 | Contenido real (5 teorías y 12 ejercicios) | ✅ 17 archivos, todo da bien |
+| X-06 | Dos errores sembrados (salida de `predecir` y solución de `bug`) | ✅ detecta los dos, código 1 |
+
+#### Tests y automatización
+| ID | Caso | Resultado |
+|---|---|---|
+| T-01 | `python -m unittest discover tests` | ✅ 47 tests |
+| T-02 | Sintaxis compatible con Python 3.10 (la mínima de CONTRIBUIR) | ✅ `ast.parse(..., feature_version=(3, 10))` en los 6 archivos |
+| T-03 | El contenido se valida en GitHub antes de llegar a `main` | ❌ BUG-017 |
+
+#### Contenido y documentación
+| ID | Caso | Resultado |
+|---|---|---|
+| D-01 | Enlaces relativos de CONTRIBUIR, README y licencias | ✅ todos existen |
+| D-02 | Los ejemplos YAML de CONTRIBUIR, copiados tal cual | ✅ validan (salvo las dependencias inexistentes, como dice la guía) y dan bien |
+| D-03 | Teorías y ejercicios de los 5 temas | ✅ verificados; afirmaciones revisadas a mano |
+| D-04 | Estados y textos al día en todo el repo | ❌ BUG-023 |
+| D-05 | Licencias declaradas (LICENSE, content/LICENSE.md, package.json, README) | ✅ |
+
+#### Regresión del sitio
+| ID | Caso | Resultado |
+|---|---|---|
+| S-01 | `npm ci` y `npm run build` con los servidores apagados | ✅ 3 páginas |
+| S-02 | Código del sitio sin cambios respecto de `main` | ✅ `git diff main -- src public astro.config.mjs .github` vacío |
+| S-03 | Portada, teoría y 404 | ✅ |
+| S-04 | Editor: ejecutar el ejemplo | ✅ "Resultado: 5" |
+| S-05 | Búsqueda (Ctrl+K, "ordenada") | ✅ 1 resultado |
+| S-06 | `npm audit` | ⚠️ 7 moderadas, las mismas de H1 (D-004) |
+| S-07 | Tocar Ejecutar apenas el editor entra en pantalla | ⚠️ dos clics automáticos no ejecutaron; el punto del clic cayó sobre el texto de arriba, no sobre el botón. No concluyente (ver observaciones) |
+
+### Defectos
+
+### BUG-014 · Media · El validador se cae con un traceback si un campo trae una lista o un mapa
+- Dónde: `scripts/validar_contenido.py` (comparaciones `in` contra conjuntos).
+- Pasos: en un `tema.yaml`, escribir `rama: [algoritmos]` (o `nivel`,
+  `lenguajes: [[python]]`; en un ejercicio, `tipo` o `lenguaje` como lista
+  o mapa) y correr el validador.
+- Esperado: un error explicado, como el resto ("'rama' debe ser una de…").
+- Obtenido: `TypeError: cannot use 'list' as a set element`, en inglés, sin
+  archivo ni línea, y no se muestra ningún otro error.
+- Causa probable: `valor in CONJUNTO` falla si el valor no es hasheable.
+- Propuesta: comprobar primero `isinstance(valor, str)` en los campos de
+  valores fijos (y en cada elemento de `lenguajes`); sumar tests de estos
+  cinco casos.
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### BUG-015 · Media · El verificador se cuelga si un ejercicio tiene un bucle infinito
+- Dónde: `scripts/verificar_ejercicios.py`.
+- Pasos: un ejercicio `bug` cuyo `codigo_inicial` tiene `while n > 0: n = n + 1`
+  (un bug realista) y correr el verificador.
+- Esperado: "el código inicial tardó más de N s: ¿bucle infinito?" y seguir.
+- Obtenido: no termina nunca (cortado a los 15 s con `timeout`, código 124).
+- Causa probable: el código se ejecuta con `exec` en el mismo proceso, sin
+  límite de tiempo.
+- Propuesta: ejecutar cada programa en un subproceso con límite (por ejemplo,
+  5 s) y reportar el corte como resultado; un bucle infinito en el código
+  inicial de un `bug` cuenta como "no pasa".
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### BUG-016 · Media · Un ejercicio con `input()` pasa la verificación pero no funciona en el sitio
+- Dónde: `scripts/verificar_ejercicios.py`; editor del sitio (D-007).
+- Pasos: un `predecir` con `n = input(); print(n)` y `salida_esperada: hola`;
+  correr `echo hola | python scripts/verificar_ejercicios.py`.
+- Esperado: un aviso: el editor del sitio no soporta `input()` (D-007).
+- Obtenido: ✓ "la salida coincide" (lee la entrada de la terminal).
+- Propuesta: en el verificador, reemplazar `input` por una función que falle
+  con "input() no está disponible en el editor (D-007)". Mencionarlo en
+  CONTRIBUIR.
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### BUG-017 · Media · El contenido no se valida automáticamente en GitHub
+- Dónde: `.github/workflows/` (solo existe `deploy.yml`, que no corre Python).
+- Pasos: abrir un pull request con un tema roto.
+- Esperado: un check en rojo que muestre los errores, antes de mergear.
+- Obtenido: nada lo controla; depende de que cada colaborador corra los
+  scripts. Es el pendiente "tests automáticos en el workflow" de la ronda 1.
+- Propuesta: workflow `contenido.yml` en `push` y `pull_request`:
+  `actions/setup-python`, `pip install -r requirements.txt`, validador,
+  verificador y `unittest`. En pull requests desde forks GitHub da permisos
+  de solo lectura, así que ejecutar el código de los ejercicios no expone
+  secretos.
+- Estado: arreglado en `a1e3427` y verificado (2026-12-17, en GitHub: PR #1).
+
+### BUG-018 · Baja · Los avisos no sugieren el nombre correcto
+- Pasos: llamar `tema.yml`, `teoria.mdx` o `01-p.yml` a los archivos.
+- Obtenido: "cada tema necesita un tema.yaml", "falta el archivo de teoría"
+  y "los ejercicios se llaman NN-nombre.yaml": correctos, pero no dicen que
+  el archivo existe con otro nombre.
+- Propuesta: si existe `tema.yml` o `teoria.mdx`, decir "renombralo a…".
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### BUG-019 · Baja · Depender de sí mismo se avisa dos veces
+- Obtenido: "no puede depender de sí mismo" y además "ciclo: recursion → recursion".
+- Propuesta: no buscar ciclos por esa arista (ya tiene su propio aviso).
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### BUG-020 · Baja · Si `ejercicios` es un archivo, se ignora en silencio
+- Obtenido: el contenido da válido y el tema queda con 0 ejercicios.
+- Propuesta: avisar "ejercicios tiene que ser una carpeta".
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### BUG-021 · Baja · Los errores de sintaxis YAML salen en inglés
+- Pasos: indentar con tabulación (o escribir `pistas: - Ojo: esto` sin
+  comillas, que es el error más común al escribir textos con ": ").
+- Obtenido: "found character '\t' that cannot start any token" (con línea).
+- Propuesta: traducir los dos o tres casos más comunes (tabulación, ": "
+  dentro de un texto sin comillas) con una pista de arreglo, y dejar el
+  mensaje original para el resto.
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### BUG-022 · Baja · No hay forma de mostrar un error a propósito en la teoría
+- Pasos: agregar un bloque ```python que muestre un `IndexError` de ejemplo.
+- Obtenido: el verificador lo marca como falla.
+- Propuesta: documentar en CONTRIBUIR que los ejemplos que fallan a
+  propósito van en un bloque ```pycon (consola) o ```text, que el
+  verificador no ejecuta.
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### BUG-023 · Baja · Textos de estado desactualizados
+- Obtenido: README y la portada del sitio dicen "Prototipo en construcción
+  (H1)"; ARQUITECTURA dice "H2 en curso"; el glosario escribe el puente con
+  flecha (logaritmos → búsqueda binaria), aunque D-011 lo definió sin
+  dirección.
+- Propuesta: actualizarlos al cerrar H2 (la portada se publica con el merge).
+- Estado: arreglado y verificado (2026-12-17, local; ver ronda 4).
+
+### Observaciones (no son defectos)
+- **Mapa viejo (G-01):** si el contenido queda inválido, `mapa.json` anterior
+  sigue en disco. Hoy no importa; en H3, el `prebuild` tiene que encadenar
+  con `&&` para que el build se corte.
+- **Igualdad flexible (X-03):** `True == 1` y `1 == 1.0` pasan. Decidir en H4
+  si el corrector compara también el tipo; el verificador tiene que hacer lo
+  mismo que el corrector.
+- **Clics tempranos (S-07):** con clics normales el editor funciona. Los dos
+  clics automáticos que no ejecutaron cayeron fuera del botón, posiblemente
+  por un corrimiento del diseño al cargarse los componentes (`client:visible`).
+  Conviene medir el CLS al hacer scroll en H4, cuando se rehaga la página de
+  tema. No es de H2: el código del sitio no cambió.
+- **Profundidad:** la búsqueda de ciclos es recursiva; con una cadena de más
+  de ~900 temas llegaría al límite de Python. Muy lejos de la escala actual.
+- **Tokenización:** la teoría simplifica BPE ("arranca con caracteres"; los
+  modelos actuales suelen arrancar con bytes). Aceptable para principiante.
+
+---
+
+## Ronda 4 · 2026-12-17 · Verificación de arreglos de H2
+
+**Versión probada:** rama `h2-formato-contenido` con los arreglos sin
+commitear todavía, en local (Windows 11, Python 3.14). Se repitieron los
+casos de la ronda 3 con los mismos scripts de prueba.
+
+| Defecto | Prueba repetida | Resultado |
+|---|---|---|
+| BUG-014 | V-07 a V-11: `rama` y `nivel` como lista, `lenguajes: [[python]]`, `tipo` como lista y `lenguaje` como mapa dan "'rama' debe ser una de…" (y equivalentes), sin traceback. | ✅ |
+| BUG-015 | `bug` con bucle infinito en el código inicial: se corta a los 5 s y cuenta como "no pasa" (el ejercicio es válido). Solución con bucle infinito: ✗ "tardó más de 5 s (¿bucle infinito?)". Corrida completa: 12 s, sin colgarse. | ✅ |
+| BUG-016 | `predecir` con `input()` y "hola" en la entrada: ✗ "input() no está disponible en el editor del sitio (D-007)". CONTRIBUIR lo explica. | ✅ |
+| BUG-017 | Nuevo `.github/workflows/contenido.yml` (pull requests y push a `main`, Python 3.10 y 3.14): tests, validador, verificador y mapa. En el pull request #1 corrió en verde: Python 3.10 (16 s) y 3.14 (12 s), [run 49993587055](https://github.com/LcvtaCode/lcvtacode.github.io/actions/runs/49993587055). Cubre además la ejecución en Python 3.10 que la ronda 3 no había podido probar. | ✅ |
+| BUG-018 | `tema.yml`, `teoria.mdx` y `01-p.yml`: "encontré tema.yml: renombralo a tema.yaml" (y equivalentes). | ✅ |
+| BUG-019 | Tema que depende de sí mismo: un solo aviso. | ✅ |
+| BUG-020 | `ejercicios` como archivo: "'ejercicios' tiene que ser una carpeta, no un archivo". | ✅ |
+| BUG-021 | Tabulación: "hay una tabulación; en YAML se indenta solo con espacios". También en español: ": " en un texto sin comillas, comillas y corchetes sin cerrar. Una pista con ": " sugiere comillas. | ✅ |
+| BUG-022 | Bloque de teoría con un error: el aviso sugiere ```pycon o ```text; un bloque ```pycon no se ejecuta. CONTRIBUIR lo explica. | ✅ |
+| BUG-023 | README y portada sin número de hito ("En construcción…", visto en `dist/index.html`); ARQUITECTURA dice "H2 terminado"; el glosario define el puente sin dirección. | ✅ |
+
+**Tests nuevos:** 14 (61 en total), uno o más por defecto.
+**Regresión:** los 22 casos V de la ronda 3 dan un error explicado o pasan;
+`validar_contenido.py`, `verificar_ejercicios.py` y `generar_mapa.py` sin
+errores sobre el contenido real; sintaxis compatible con Python 3.10;
+`npm run build` con 3 páginas.
+
+**Veredicto:** 10 de 10 defectos verificados (BUG-017, con el check
+"Contenido" en verde en el pull request #1). 0 defectos abiertos: H2 pasa
+el criterio de aprobación.
+
 ---
 
 ## Lista de regresión (correr antes de aprobar cada hito)
@@ -306,3 +561,6 @@ consola sin errores.
    todos; Reproducir hasta el final; Lista nueva.
 6. 320 px y 375 px, modo claro y oscuro, recorrido completo con teclado.
 7. Consola del navegador sin errores.
+8. Contenido (desde H2): `python -m unittest discover tests`,
+   `python scripts/validar_contenido.py` y
+   `python scripts/verificar_ejercicios.py` sin errores.

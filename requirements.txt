@@ -1,0 +1,3 @@
+# Dependencias de los scripts de contenido (scripts/*.py). Ver D-012.
+# Instalar con: python -m pip install -r requirements.txt
+PyYAML>=6.0,<7

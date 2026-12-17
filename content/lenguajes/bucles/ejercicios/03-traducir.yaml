@@ -1,0 +1,35 @@
+id: bucles-traducir
+tipo: traducir
+lenguaje: python
+lenguaje_origen: javascript
+enunciado: >
+  Esta función de JavaScript calcula base elevado a exponente (con
+  exponente entero y no negativo) usando un bucle. Escribí la misma función
+  en Python, con el nombre potencia y sin usar ** ni pow.
+codigo_inicial: |
+  function potencia(base, exponente) {
+    let resultado = 1;
+    for (let i = 0; i < exponente; i++) {
+      resultado = resultado * base;
+    }
+    return resultado;
+  }
+funcion: potencia
+pruebas:
+  - entrada: [2, 3]
+    salida: 8
+  - entrada: [5, 0]
+    salida: 1
+  - entrada: [3, 4]
+    salida: 81
+  - entrada: [-2, 3]
+    salida: -8
+pistas:
+  - En Python, function se escribe def y las llaves se reemplazan por la sangría.
+  - "El for de JavaScript que va de 0 a exponente - 1 es for i in range(exponente):"
+solucion: |
+  def potencia(base, exponente):
+      resultado = 1
+      for i in range(exponente):
+          resultado = resultado * base
+      return resultado

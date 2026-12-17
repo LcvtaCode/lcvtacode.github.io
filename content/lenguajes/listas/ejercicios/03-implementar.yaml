@@ -1,0 +1,28 @@
+id: listas-implementar
+tipo: implementar
+lenguaje: python
+enunciado: >
+  Escribí invertir(lista) que devuelva una lista nueva con los mismos
+  elementos en orden inverso. No uses reverse(), reversed() ni [::-1].
+codigo_inicial: |
+  def invertir(lista):
+      pass
+funcion: invertir
+pruebas:
+  - entrada: [[1, 2, 3]]
+    salida: [3, 2, 1]
+  - entrada: [[]]
+    salida: []
+  - entrada: [["a"]]
+    salida: ["a"]
+  - entrada: [[5, 5, 1, 9]]
+    salida: [9, 1, 5, 5]
+pistas:
+  - Empezá con una lista vacía y andá agregando elementos.
+  - Recorré las posiciones desde la última hasta la 0 con range(len(lista) - 1, -1, -1).
+solucion: |
+  def invertir(lista):
+      resultado = []
+      for i in range(len(lista) - 1, -1, -1):
+          resultado.append(lista[i])
+      return resultado

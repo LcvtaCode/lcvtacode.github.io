@@ -1,0 +1,14 @@
+id: busqueda-binaria
+titulo: Búsqueda binaria
+descripcion: Encontrar un valor en una lista ordenada descartando la mitad en cada paso.
+rama: algoritmos
+nivel: principiante
+duracion_min: 30
+depende_de:
+  - bucles
+  - listas
+puentes:
+  - tema: logaritmos
+    motivo: La cantidad de pasos crece como log₂(n).
+lenguajes: [python, javascript, c]
+visualizador: AnimacionBusquedaBinaria
