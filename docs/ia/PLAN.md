@@ -47,7 +47,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 - [x] Colores por estado: sin empezar, en curso, dominado
 - [x] Clic en un nodo: abre el tema y muestra qué conviene saber antes
 - [x] Selección de temas y armado de ruta personalizada en orden correcto
-- [ ] Ruta compartible por link
+- [x] Ruta compartible por link
 
 **Skills:** `frontend-design`, `webapp-testing`.
 **Listo cuando:** elegís 3 temas y la app te arma la ruta con sus requisitos previos.

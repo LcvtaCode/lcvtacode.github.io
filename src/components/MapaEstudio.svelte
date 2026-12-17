@@ -157,6 +157,28 @@
     pendientesDeRuta.reduce((total, paso) => total + (temasPorId.get(paso.id)?.duracion_min ?? 0), 0),
   );
 
+  // --- Compartir (casilla 6): la dirección ya tiene la ruta (D-019). ---
+  // Si la página se abrió con ?ruta=, probablemente es un link de otra persona.
+  let rutaCompartida = $state(metas.length > 0);
+  let mensajeCopia = $state('');
+  let linkManual = $state(''); // se muestra si el navegador no deja copiar
+  let temporizadorCopia = null;
+
+  async function copiarLink() {
+    const link = location.href;
+    try {
+      await navigator.clipboard.writeText(link);
+      linkManual = '';
+      mensajeCopia = '¡Link copiado! Pegalo donde quieras compartir la ruta.';
+    } catch {
+      // Sin permiso o sin conexión segura: se muestra para copiarlo a mano.
+      linkManual = link;
+      mensajeCopia = 'No pude copiarlo solo: copiá el link de abajo.';
+    }
+    clearTimeout(temporizadorCopia);
+    temporizadorCopia = setTimeout(() => (mensajeCopia = ''), 5000);
+  }
+
   function alternarMeta(id) {
     metas = metas.includes(id) ? metas.filter((meta) => meta !== id) : [...metas, id];
   }
@@ -313,6 +335,7 @@
   });
 
   onDestroy(() => {
+    clearTimeout(temporizadorCopia);
     observador?.disconnect();
     cy?.destroy();
   });
@@ -452,6 +475,15 @@
   <!-- Ruta personalizada: las metas y todo lo que conviene saber antes, en orden. -->
   <section class="panel" aria-labelledby="titulo-ruta">
     <h3 id="titulo-ruta">Mi ruta</h3>
+    {#if rutaCompartida && ruta.length > 0}
+      <div class="compartida" role="note">
+        <p>
+          Abriste una ruta compartida. Los estados que ves (sin empezar, en curso, dominado) son los tuyos,
+          guardados en este navegador, no los de quien te la pasó.
+        </p>
+        <button type="button" onclick={() => (rutaCompartida = false)}>Entendido</button>
+      </div>
+    {/if}
     {#if ruta.length === 0}
       <p class="detalle">
         Elegí un tema y tocá "Agregar a mi ruta": se suman solos los temas que conviene saber antes, en
@@ -474,13 +506,27 @@
             </button>
             <span class="detalle">
               ({estadoDe(paso.id) === 'dominado' ? 'ya lo dominás' : NOMBRES_DE_ESTADO[estadoDe(paso.id)].toLowerCase()}{paso.meta
-                ? ', elegido por vos'
+                ? ', meta de la ruta'
                 : ''})
             </span>
           </li>
         {/each}
       </ol>
-      <button type="button" class="vaciar" onclick={() => (metas = [])}>Vaciar ruta</button>
+      <div class="acciones">
+        <button type="button" onclick={copiarLink}>Copiar link de la ruta</button>
+        <button type="button" onclick={() => (metas = [])}>Vaciar ruta</button>
+      </div>
+      <p class="detalle" aria-live="polite">{mensajeCopia}</p>
+      {#if linkManual}
+        <input
+          class="link-manual"
+          type="text"
+          readonly
+          value={linkManual}
+          aria-label="Link de la ruta"
+          onfocus={(evento) => evento.currentTarget.select()}
+        />
+      {/if}
     {/if}
   </section>
   {#if avisoProgreso}
@@ -632,8 +678,37 @@
     border-color: var(--sl-color-accent);
     background: var(--sl-color-accent-low);
   }
-  .vaciar {
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-top: 0.75rem;
+  }
+  .compartida {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0.5rem 0 0.75rem;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--sl-color-accent);
+    border-radius: 0.25rem;
+    background: var(--sl-color-accent-low);
+  }
+  .compartida p {
+    flex: 1 1 18rem;
+    margin: 0;
+  }
+  .link-manual {
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.3rem 0.5rem;
+    font: inherit;
+    font-size: 0.85rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.375rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
   }
   .abrir {
     display: inline-block;
