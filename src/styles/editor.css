@@ -1,0 +1,14 @@
+/* Colores del resaltado de los editores de código (src/lib/editor.js).
+   Modo oscuro por defecto; el claro según el tema de Starlight. */
+.cm-editor {
+  --cm-palabra: #c792ea;
+  --cm-texto: #c3e88d;
+  --cm-numero: #f78c6c;
+  --cm-funcion: #82aaff;
+}
+[data-theme='light'] .cm-editor {
+  --cm-palabra: #7c3aed;
+  --cm-texto: #15803d;
+  --cm-numero: #c2410c;
+  --cm-funcion: #1d4ed8;
+}

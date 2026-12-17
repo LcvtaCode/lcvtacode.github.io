@@ -6,6 +6,7 @@ import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { getCollection, getEntry, render } from 'astro:content';
 import AnimacionBusquedaBinaria from '../../components/AnimacionBusquedaBinaria.svelte';
 import Comparador from '../../components/Comparador.astro';
+import Ejercicio from '../../components/Ejercicio.svelte';
 import EditorPython from '../../components/EditorPython.svelte';
 import { NOMBRES_DE_LENGUAJE } from '../../lib/mapa.js';
 import { NOMBRES_DE_TIPO, primerBloque } from '../../lib/temas.js';
@@ -49,11 +50,26 @@ const ejercicios = (await getCollection('ejercicios'))
   .sort((a, b) => (a.filePath ?? '').localeCompare(b.filePath ?? ''))
   .map((ejercicio) => {
     const e = ejercicio.data;
-    // "predecir" muestra el programa; los demás, el punto de partida.
-    // En "traducir" ese código está en el lenguaje de origen.
-    const codigo = e.tipo === 'predecir' ? e.codigo : e.codigo_inicial;
-    const lenguaje = e.tipo === 'traducir' ? e.lenguaje_origen : e.lenguaje;
-    return { id: e.id, tipo: e.tipo, enunciado: e.enunciado, codigo, lenguaje };
+    // Código de solo lectura, resaltado acá: el programa de "predecir" y el
+    // origen de "traducir". Los demás tipos se editan en el componente.
+    const lectura =
+      e.tipo === 'predecir'
+        ? { codigo: e.codigo, lenguaje: e.lenguaje }
+        : e.tipo === 'traducir'
+          ? { codigo: e.codigo_inicial, lenguaje: e.lenguaje_origen }
+          : null;
+    // Al navegador va solo lo necesario para resolverlo: sin pistas ni solución (D-022).
+    const paraResolver = {
+      id: e.id,
+      tipo: e.tipo,
+      lenguaje: e.lenguaje,
+      lenguaje_origen: e.lenguaje_origen,
+      codigo_inicial: e.tipo === 'traducir' ? undefined : e.codigo_inicial,
+      funcion: e.funcion,
+      pruebas: e.pruebas,
+      salida_esperada: e.salida_esperada,
+    };
+    return { id: e.id, tipo: e.tipo, enunciado: e.enunciado, lectura, paraResolver };
   });
 ---
 
@@ -124,7 +140,8 @@ const ejercicios = (await getCollection('ejercicios'))
         {ejercicios.length === 0 && <p>Este tema todavía no tiene ejercicios.</p>}
         {ejercicios.length > 0 && (
           <p>
-            Por ahora podés leerlos y pensarlos; muy pronto vas a poder resolverlos y corregirlos acá.
+            Resolvé cada ejercicio y tocá <strong>Probar</strong> (o <kbd>Ctrl+Enter</kbd> en el
+            editor): te dice qué casos pasan y cuáles no. Nada se guarda todavía.
           </p>
         )}
         <ol class="ejercicios">
@@ -132,12 +149,16 @@ const ejercicios = (await getCollection('ejercicios'))
             <li data-ejercicio={ejercicio.id}>
               <h3>{NOMBRES_DE_TIPO[ejercicio.tipo] ?? ejercicio.tipo}</h3>
               <p>{ejercicio.enunciado}</p>
-              {ejercicio.codigo && (
-                <Code
-                  code={ejercicio.codigo.trimEnd()}
-                  lang={ejercicio.lenguaje}
-                  title={NOMBRES_DE_LENGUAJE[ejercicio.lenguaje] ?? ejercicio.lenguaje}
-                />
+              {ejercicio.lectura ? (
+                <Ejercicio client:visible ejercicio={ejercicio.paraResolver}>
+                  <Code
+                    code={ejercicio.lectura.codigo.trimEnd()}
+                    lang={ejercicio.lectura.lenguaje}
+                    title={NOMBRES_DE_LENGUAJE[ejercicio.lectura.lenguaje] ?? ejercicio.lectura.lenguaje}
+                  />
+                </Ejercicio>
+              ) : (
+                <Ejercicio client:visible ejercicio={ejercicio.paraResolver} />
               )}
             </li>
           ))}

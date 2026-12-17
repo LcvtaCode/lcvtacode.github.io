@@ -275,6 +275,30 @@ Formato: contexto, opciones, decisión y consecuencias.
   si faltan); el CI los tiene. Ejecutar C en el navegador queda en
   Pendientes; si aparece una opción estable, se revisa esta decisión.
 
+## D-022 · 2026-12-17 · Ejercicios resolubles y corrección en el navegador
+- Contexto: casillas 3 y 4 de H4. Los 12 ejercicios (todos en Python) se
+  mostraban solo para leer; hay que resolverlos y corregirlos con mensajes
+  claros, igual que los comprueba el verificador (`funcion(*entrada) ==
+  salida`).
+- Opciones: **un mensaje `probar` en `python-worker.js`** que define el
+  código y llama a la función con cada prueba; o agregar un arnés en Python
+  al final del código del usuario (los errores marcan líneas que no
+  escribió). Para el editor: **sacar CodeMirror a `src/lib/editor.js`** o
+  sumarle props a `EditorPython`. Para predecir: **respuesta escrita** u
+  opciones múltiples (cambia el formato del contenido).
+- Decisión: `Ejercicio.svelte` con un editor por ejercicio. predecir compara
+  la respuesta con `salida_esperada` línea por línea, sin espacios al final
+  (no hace falta ejecutar: el verificador garantiza que coinciden).
+  completar avisa si queda un `___`. bug, implementar y traducir corren las
+  pruebas con `probar`, que devuelve por prueba la llamada, lo esperado y lo
+  obtenido con `repr` de Python, o el error con su línea. El límite es de
+  5 s, como en el comparador (`ejecutar-codigo.js`). El código de solo
+  lectura (predecir y el origen de traducir) se resalta con Expressive Code
+  y llega al componente como slot.
+- Consecuencias: nada se guarda todavía (el progreso es de H5). Un ejercicio
+  en otro lenguaje se muestra con un aviso de que aún no se corrige en el
+  navegador. Las pistas y la solución quedan para la casilla 5.
+
 ## Pendientes (para más adelante)
 - Ejecutar C en el navegador (D-021): cuando haya una opción liviana, mantenida y gratuita.
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.

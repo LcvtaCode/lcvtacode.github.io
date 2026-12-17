@@ -85,3 +85,15 @@ Formato de cada entrada (reglas, no relatos; si pasan de 30, agrupar):
   Para que se hidrate, mostrar el panel de la vista previa y hacer scroll
   real (`computer` → `scroll`): con el panel oculto o con `scrollIntoView`
   por script, el `IntersectionObserver` puede no dispararse nunca.
+
+## E-011 · 2026-12-17 · `DataCloneError` al mandar props de Svelte a un Worker
+- Qué pasó: los ejercicios quedaban en "Probando…" para siempre: mandar
+  `ejercicio.pruebas` (una prop) con `worker.postMessage` falló con
+  `DataCloneError` y la promesa se rechazó sin que nadie la atendiera.
+- Causa: lo que llega por las props o el estado de Svelte 5 no siempre es
+  un objeto simple (lo más probable, un proxy), y el navegador no sabe
+  copiarlo a otro hilo. La copia con JSON lo arregló.
+- Regla: a un Worker se le manda una copia simple de los datos
+  (`$state.snapshot(...)` o `JSON.parse(JSON.stringify(...))`), y todo
+  `postMessage` va en un `try` que termina la ejecución si falla.
+

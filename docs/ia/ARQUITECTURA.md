@@ -29,14 +29,17 @@ lcvtacode/
                            # Teoría, Visualizador y Práctica (StarlightPage + Tabs)
     generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, MapaEstudio)
-                           # y Comparador.astro (comparador de lenguajes, H4, D-021)
+                           # y Comparador.astro (comparador de lenguajes, H4, D-021);
+                           # Ejercicio.svelte (resolver y corregir un ejercicio, H4, D-022)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación,
                            # mapa.js (niveles, posiciones, filtros, requisitos y puentes, H3),
                            # progreso.js (estado de cada tema en IndexedDB, D-018),
                            # ruta.js (ruta personalizada, guardada en ?ruta= de la dirección),
                            # temas.js (id por carpeta, primer bloque de código y menú lateral, H4),
                            # ejecutar-codigo.js, js-worker.js y js-formato.js (ejecutar Python
-                           # y JavaScript del comparador en Web Workers, D-021)
+                           # y JavaScript del comparador en Web Workers, D-021), editor.js
+                           # (CodeMirror compartido) y correccion.js (mensajes de la corrección, D-022)
+    styles/editor.css      # (H4) colores del resaltado de los editores, modo claro y oscuro
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
                            # contenido.yml: tests, validador y verificador (H2)
