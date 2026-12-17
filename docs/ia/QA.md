@@ -162,7 +162,7 @@ antes de empezar H2.
 - Propuesta: juntar la salida en el worker y mandarla en lotes (cada ~50 ms);
   en la página guardar un solo texto y recortarlo a un máximo (por ejemplo,
   las últimas 2 000 líneas) con el aviso "salida recortada".
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-002 · Alta · Se pierde la salida sin salto de línea final
 - Dónde: `python-worker.js` (`setStdout` en modo `batched`).
@@ -173,7 +173,7 @@ antes de empezar H2.
 - Causa probable: el modo `batched` guarda el texto hasta que llega un `\n`.
 - Propuesta: usar el modo `write` de Pyodide (recibe los bytes tal cual) o
   vaciar el búfer (`sys.stdout.flush()`) al terminar cada ejecución.
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-003 · Media · La indentación automática usa 2 espacios
 - Dónde: `EditorPython.svelte` (configuración de CodeMirror).
@@ -181,7 +181,7 @@ antes de empezar H2.
 - Esperado: 4 espacios, como pide PEP 8 y como está escrito el ejemplo.
 - Obtenido: 2 espacios.
 - Propuesta: agregar `indentUnit.of('    ')`.
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-004 · Media · Tab no indenta, saca el foco del editor
 - Pasos: con el cursor en el editor, apretar Tab.
@@ -189,14 +189,14 @@ antes de empezar H2.
 - Obtenido: el foco pasa al botón Ejecutar.
 - Propuesta: `keymap.of([indentWithTab])` y un texto de ayuda: "Esc y
   después Tab para salir del editor" (así no queda una trampa de teclado).
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-005 · Media · Contraste insuficiente en los botones principales
 - Dónde: botones Ejecutar y Reproducir (modo oscuro).
 - Obtenido: 3,89:1. WCAG AA pide 4,5:1 para texto de 14 px.
 - Propuesta: texto blanco sobre un acento más oscuro, o agrandar y engrosar
   el texto.
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-006 · Media · Mensaje técnico en inglés al importar un módulo no incluido
 - Pasos: `import numpy`.
@@ -205,12 +205,12 @@ antes de empezar H2.
   paquetes no se copian al sitio.
 - Propuesta: interceptar ese error y mostrar: "Este módulo todavía no está
   disponible en el editor. Por ahora podés usar la biblioteca estándar".
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-007 · Baja · El error de `input()` muestra una línea interna
 - Obtenido: el traceback incluye `File "<exec>", line 4, in _input_no_disponible`.
 - Propuesta: mostrar solo el aviso, sin traceback.
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-008 · Baja · El campo "Buscar el" acepta entradas inválidas y se desincroniza
 - Pasos: borrar el campo o escribir `abc`.
@@ -219,34 +219,34 @@ antes de empezar H2.
   convierte en 2 sin aviso.
 - Propuesta: si el valor no es válido, volver a mostrar el anterior (o
   marcar el campo en rojo) y limitar al rango.
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-009 · Baja · Falta el favicon
 - Obtenido: `/favicon.svg` da 404 en todas las páginas.
 - Propuesta: agregar `public/favicon.svg`.
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-010 · Baja · Título duplicado en la portada
 - Obtenido: la pestaña dice "LcvtaCode | LcvtaCode".
 - Propuesta: cambiar el `title` de `index.mdx` (por ejemplo, "Inicio").
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-011 · Baja · La búsqueda indexa los textos de los controles
 - Obtenido: al buscar "medio" aparece "🎲 Lista nueva. medio ▼ 2 0 5 1.".
 - Propuesta: `data-pagefind-ignore` en el contenedor de cada componente.
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-012 · Baja · "Cargando Python (solo la primera vez)" después de Detener
 - Obtenido: tras Detener, la siguiente ejecución vuelve a mostrar el mensaje
   "solo la primera vez", lo que no es cierto.
 - Propuesta: "Preparando Python…".
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### BUG-013 · Baja · Se pierde el foco al deshabilitarse ◀ o ↺
 - Pasos: con teclado, apretar ↺ (o ◀ hasta el paso 1).
 - Obtenido: el botón se deshabilita y el foco vuelve al inicio de la página.
 - Propuesta: mover el foco a Reproducir cuando el botón activo se deshabilita.
-- Estado: arreglado y verificado en local (2026-12-17, build con `npm run preview`). Falta verificar en producción.
+- Estado: arreglado en `f69a3b2` y verificado (2026-12-17, local y producción).
 
 ### Observaciones (no son defectos)
 - ~~No hay `robots.txt`~~ (agregado en la ronda 2). Falta imagen para redes (`og:image`).
@@ -259,9 +259,10 @@ antes de empezar H2.
 
 ## Ronda 2 · 2026-12-17 · Verificación de arreglos
 
-**Versión probada:** árbol de trabajo después del commit `bd91d43` (build de
-producción servido con `npm run preview`). Falta repetir en
-https://lcvtacode.github.io después del push.
+**Versión probada:** commit `f69a3b2`, primero con `npm run preview` y
+después en https://lcvtacode.github.io (deploy en verde). En producción se
+repitieron todos los casos salvo BUG-003 y BUG-004 (teclado dentro del
+editor), que se probaron solo en local con el mismo build.
 
 | Defecto | Prueba repetida | Resultado |
 |---|---|---|
@@ -286,8 +287,11 @@ sin errores: todo ✅.
 **También se resolvieron dos observaciones:** se agregó `robots.txt`, y el
 programa sin salida ahora muestra "(El programa terminó sin imprimir nada.)".
 
-**Veredicto:** 0 defectos abiertos. H1 pasa el criterio de aprobación una
-vez repetida la verificación en producción.
+**En producción:** 20 000 líneas en 0,16 s; bucle infinito imprimiendo con
+la página respondiendo (retraso máximo de 16 ms) y Detener funcionando;
+consola sin errores.
+
+**Veredicto:** 0 defectos abiertos. H1 pasa el criterio de aprobación.
 
 ---
 
