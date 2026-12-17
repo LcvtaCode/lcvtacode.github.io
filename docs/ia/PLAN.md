@@ -30,7 +30,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 ## 👉 H2. Formato del contenido
 **Objetivo:** definir cómo se escribe cada tema, que es la base de todo.
 
-- [ ] Esquema YAML de un tema: id, rama, nivel, dependencias, puentes y ejercicios
+- [x] Esquema YAML de un tema: id, rama, nivel, dependencias, puentes y ejercicios
 - [ ] Script de Python que valida todos los temas (ids únicos, dependencias que existen, sin ciclos)
 - [ ] Script que genera el JSON del mapa a partir del contenido
 - [ ] 5 temas de ejemplo escritos completos

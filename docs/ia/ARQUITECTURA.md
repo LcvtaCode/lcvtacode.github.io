@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: H1 cerrado (sitio Starlight, editor de Python, animación y deploy). Próximo: H2.
+Estado: H1 cerrado. H2 en curso: esquema del contenido definido (D-011).
 Se actualiza al cerrar cada hito.
 
 ## Carpetas
@@ -10,7 +10,7 @@ lcvtacode/
   docs/ia/                 # memoria, errores, plan, decisiones, etc.
   .claude/skills/          # skills del proyecto
   content/                 # (H2) temas en Markdown + YAML, una carpeta por tema
-    <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml
+    <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml   # ver "Formato del contenido"
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
     copiar-pyodide.mjs     # (H1) copia Pyodide a public/pyodide/ antes de dev/build
   src/                     # (H1) sitio Astro + Starlight
@@ -27,3 +27,70 @@ lcvtacode/
 3. Astro construye páginas estáticas; los componentes Svelte se hidratan
    en el navegador.
 4. El progreso del usuario vive en IndexedDB (sin servidor).
+
+El validador de Python es la única fuente de verdad del esquema: Astro no
+lo repite, consume el JSON que generan los scripts (D-011).
+
+## Formato del contenido (H2, D-011)
+
+```text
+content/<rama>/<tema>/
+  tema.yaml          # metadatos del tema (único lugar donde viven)
+  teoria.md          # Markdown puro: sin frontmatter ni imports
+  ejercicios/        # un archivo por ejercicio, ordenados por el número
+    01-predecir.yaml
+    02-implementar.yaml
+```
+
+### `tema.yaml`
+
+| Campo | Obligatorio | Valor |
+|---|---|---|
+| `id` | sí | kebab-case, igual al nombre de la carpeta, único en todo el sitio |
+| `titulo` | sí | texto |
+| `descripcion` | sí | una oración (tooltip del mapa y descripción de la página) |
+| `rama` | sí | `lenguajes`, `algoritmos`, `matematica` o `ia`; igual a la carpeta padre |
+| `nivel` | sí | `principiante`, `intermedio` o `avanzado` |
+| `duracion_min` | sí | entero positivo |
+| `depende_de` | no | lista de ids de cualquier rama; definen el orden; sin ciclos |
+| `puentes` | no | lista de `{tema, motivo}`; `tema` es de **otra** rama |
+| `lenguajes` | no | subconjunto de `python`, `javascript`, `c` |
+| `visualizador` | no | nombre de un componente de `src/components/` |
+
+Puentes: se declaran en uno solo de los dos temas (cualquiera) y el mapa los
+dibuja sin flecha. Declarar el mismo puente en los dos lados es un error.
+
+```yaml
+id: busqueda-binaria
+titulo: Búsqueda binaria
+descripcion: Encontrar un valor en una lista ordenada descartando la mitad en cada paso.
+rama: algoritmos
+nivel: principiante
+duracion_min: 30
+depende_de: [bucles, listas]
+puentes:
+  - tema: logaritmos
+    motivo: La cantidad de pasos crece como log₂(n).
+lenguajes: [python, javascript, c]
+visualizador: AnimacionBusquedaBinaria
+```
+
+### Ejercicios (`ejercicios/NN-*.yaml`)
+
+| Campo | Obligatorio | Valor |
+|---|---|---|
+| `id` | sí | único en todo el sitio; conviene empezarlo con el id del tema |
+| `tipo` | sí | `predecir`, `completar`, `bug`, `traducir` o `implementar` |
+| `lenguaje` | sí | `python`, `javascript` o `c` |
+| `enunciado` | sí | texto (Markdown) |
+| `codigo_inicial` | según tipo | código que ve el usuario (no va en `predecir`, donde es `codigo`) |
+| `codigo` | en `predecir` | programa cuya salida hay que adivinar |
+| `salida_esperada` | en `predecir` | texto exacto que imprime `codigo` |
+| `funcion` | en los demás | nombre de la función que llaman las pruebas |
+| `pruebas` | en los demás | lista de `{entrada, salida}`; `entrada` es la lista de argumentos |
+| `lenguaje_origen` | en `traducir` | lenguaje del código de partida |
+| `pistas` | no | lista de textos, de la más suave a la más directa |
+| `solucion` | sí | código o explicación que se muestra al final |
+
+El número del nombre del archivo da el orden. H4 puede sumar campos al
+hacer el corrector; quitar o renombrar campos requiere una decisión nueva.

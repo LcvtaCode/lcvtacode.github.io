@@ -93,6 +93,26 @@ Formato: contexto, opciones, decisión y consecuencias.
     `--sl-color-text-invert` (contraste AA en los dos temas).
 - Consecuencias: ver QA.md ronda 2.
 
+## D-011 · 2026-12-17 · Esquema de un tema y de sus ejercicios
+- Contexto: casilla 1 de H2. El ejemplo del plan original declaraba los
+  puentes desde el algoritmo, mientras el glosario los dibuja desde la
+  matemática; y la teoría de H1 importaba componentes dentro del Markdown.
+- Opciones y elección (detalle en ARQUITECTURA.md, "Formato del contenido"):
+  - Puentes: lista de ids o **objetos `{tema, motivo}`** → objetos, para que
+    el mapa muestre dónde se aplica algo. Se declaran en un solo lado y se
+    dibujan sin flecha; repetirlo en los dos lados es error.
+  - `id`: derivado de la carpeta o **explícito y validado contra la
+    carpeta** → explícito. Ids únicos en todo el sitio, sin prefijo de rama.
+  - Ejercicios: lista en `tema.yaml` o **un archivo por ejercicio en
+    `ejercicios/`** → archivos, ordenados por el número del nombre.
+  - Teoría: MDX con imports o **Markdown puro** → Markdown puro; la página
+    del tema agrega visualizador y práctica a partir de `tema.yaml` (H4).
+- Consecuencias: el validador de Python es la única fuente de verdad y Astro
+  consume el JSON generado (no se duplica el esquema en Zod). Mientras no se
+  conecte `content/` al sitio, la teoría de búsqueda binaria existe en dos
+  lugares: `src/content/docs/` (la que se publica) y `content/` (la fuente
+  nueva). Cómo lee Astro `content/` se decide en la casilla 3.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.

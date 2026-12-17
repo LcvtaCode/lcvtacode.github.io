@@ -1,0 +1,27 @@
+id: busqueda-binaria-predecir
+tipo: predecir
+lenguaje: python
+enunciado: >
+  ¿Qué posiciones imprime este programa mientras busca el 18?
+codigo: |
+  lista = [3, 6, 9, 12, 15, 18, 21]
+  izq, der = 0, len(lista) - 1
+  while izq <= der:
+      medio = (izq + der) // 2
+      print(medio)
+      if lista[medio] == 18:
+          break
+      elif lista[medio] < 18:
+          izq = medio + 1
+      else:
+          der = medio - 1
+salida_esperada: |
+  3
+  5
+pistas:
+  - Al principio izq es 0 y der es 6.
+  - En la posición 3 está el 12, que es menor que 18.
+solucion: >
+  Primero mira la posición (0 + 6) // 2 = 3, donde está el 12. Como es
+  menor que 18, izq pasa a 4. Después mira (4 + 6) // 2 = 5, donde está el
+  18, y termina. Imprime 3 y 5.
