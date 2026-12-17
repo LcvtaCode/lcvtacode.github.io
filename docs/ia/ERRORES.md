@@ -58,3 +58,27 @@ Formato de cada entrada (reglas, no relatos; si pasan de 30, agrupar):
 - Causa: `valor in CONJUNTO` falla si `valor` es una lista o un mapa.
 - Regla: con datos que vienen de YAML, comprobar el tipo antes de buscarlos
   en un conjunto o usarlos como clave (`es_uno_de` en el validador).
+
+## E-008 · 2026-12-17 · `$effect` que nunca se volvía a ejecutar
+- Qué pasó: el relleno de los estados no se actualizaba porque el efecto
+  salía con `if (!cy) return` antes de leer `progreso` y `elegido`.
+- Causa: Svelte 5 registra como dependencias solo el estado que se lee en
+  la primera ejecución; si sale antes, el efecto queda sin dependencias.
+- Regla: en un `$effect`, leer primero todo el estado reactivo que usa y
+  recién después cortar por condiciones como "el mapa todavía no existe".
+
+## E-009 · 2026-12-17 · Componentes desalineados dentro de una página de Starlight
+- Qué pasó: los botones del mapa quedaron desalineados porque Starlight les
+  sumó el margen superior que pone entre elementos de texto.
+- Causa: los estilos de `.sl-markdown-content` alcanzan a todo lo que hay
+  dentro del contenido, componentes incluidos.
+- Regla: el elemento raíz de un componente interactivo en una página de
+  Starlight lleva la clase `not-content`.
+
+## E-010 · 2026-12-17 · Falso defecto al probar una isla `client:visible`
+- Qué pasó: en QA, el editor "no ejecutaba", porque el clic de prueba llegó
+  al HTML del servidor antes de que la isla se hidratara.
+- Causa: `client:visible` hidrata recién cuando el componente entra en
+  pantalla; un clic por script justo después de `scrollIntoView` se pierde.
+- Regla: antes de interactuar con una isla de Astro en una prueba, esperar
+  a que su `<astro-island>` ya no tenga el atributo `ssr`.
