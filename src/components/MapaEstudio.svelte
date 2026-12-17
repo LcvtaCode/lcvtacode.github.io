@@ -9,10 +9,12 @@
     calcularPosiciones,
     coincideConFiltro,
     lenguajesUsados,
+    puentesDe,
+    requisitosDe,
   } from '../lib/mapa.js';
   import { ESTADOS, ESTADO_INICIAL, NOMBRES_DE_ESTADO, abrirProgreso } from '../lib/progreso.js';
 
-  let { mapa } = $props();
+  let { mapa, paginas = {} } = $props(); // paginas: id del tema → URL de su página, si existe
 
   // Un color por rama. Tonos medios, legibles en el tema claro y en el oscuro.
   const COLORES = {
@@ -81,7 +83,7 @@
 
   // --- Progreso: estado de cada tema, guardado en IndexedDB (D-018). ---
   let progreso = $state({}); // id del tema → estado; si falta, ESTADO_INICIAL
-  let elegido = $state(''); // tema elegido en la barra (o tocado en el mapa)
+  let elegido = $state(''); // tema elegido en el panel (o tocado en el mapa)
   let avisoProgreso = $state('');
   let almacen = null;
 
@@ -108,19 +110,38 @@
     }
   }
 
-  // Relleno de cada punto según su estado, y marca del tema elegido.
-  // Lee `progreso` y `elegido` ANTES de mirar `cy`: así el $effect los registra
-  // como dependencias aunque la primera vez el mapa todavía no exista.
+  // --- Panel del tema elegido (casilla 4). ---
+  const temasPorId = new Map(mapa.temas.map((tema) => [tema.id, tema]));
+  const nombreDeRama = Object.fromEntries(mapa.ramas.map((rama) => [rama.id, rama.nombre]));
+  const NIVELES = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado' };
+
+  const tema = $derived(temasPorId.get(elegido));
+  const requisitos = $derived(elegido ? requisitosDe(mapa.temas, elegido) : []);
+  const relacionados = $derived(elegido ? puentesDe(mapa.puentes, elegido) : []);
+  const faltan = $derived(requisitos.filter((r) => estadoDe(r.id) !== 'dominado').length);
+
+  // Relleno de cada punto según su estado, marca del tema elegido y de sus requisitos.
+  // Lee `progreso`, `elegido` y `requisitos` ANTES de mirar `cy`: así el $effect
+  // los registra como dependencias aunque la primera vez el mapa todavía no exista.
   function aplicarProgreso() {
-    const marcas = mapa.temas.map((tema) => [tema.id, estadoDe(tema.id), tema.id === elegido]);
+    const camino = new Set([elegido, ...requisitos.map((r) => r.id)]);
+    const marcas = mapa.temas.map((t) => [t.id, estadoDe(t.id), t.id === elegido, camino.has(t.id)]);
     if (!cy) return;
     cy.batch(() => {
-      for (const [id, estado, esElegido] of marcas) {
+      for (const [id, estado, esElegido, enCamino] of marcas) {
         const nodo = cy.getElementById(id);
         nodo.toggleClass('en-curso', estado === 'en-curso');
         nodo.toggleClass('dominado', estado === 'dominado');
         nodo.toggleClass('elegido', esElegido);
+        nodo.toggleClass('requisito', enCamino && !esElegido);
       }
+      // Flechas entre el tema y sus requisitos: el camino para llegar.
+      cy.edges('.dependencia').forEach((linea) =>
+        linea.toggleClass(
+          'camino',
+          elegido !== '' && camino.has(linea.source().id()) && camino.has(linea.target().id()),
+        ),
+      );
     });
   }
 
@@ -210,6 +231,14 @@
         selector: 'node.elegido',
         style: { 'underlay-color': texto, 'underlay-opacity': 0.25, 'underlay-padding': 7, 'underlay-shape': 'ellipse' },
       },
+      {
+        selector: 'node.requisito',
+        style: { 'underlay-color': texto, 'underlay-opacity': 0.12, 'underlay-padding': 6, 'underlay-shape': 'ellipse' },
+      },
+      {
+        selector: 'edge.camino',
+        style: { width: 3.5, 'line-color': texto, 'target-arrow-color': texto },
+      },
       // Va al final para ganarle a los estilos de arriba.
       { selector: 'node.atenuado', style: { opacity: 0.18 } },
       { selector: 'edge.atenuado', style: { opacity: 0.2 } },
@@ -233,7 +262,7 @@
     aplicarProgreso();
     cargarProgreso();
 
-    // Tocar un tema lo elige en la barra de abajo; tocar el fondo, lo suelta.
+    // Tocar un tema lo elige en el panel de abajo; tocar el fondo, lo suelta.
     cy.on('tap', 'node', (evento) => (elegido = evento.target.id()));
     cy.on('tap', (evento) => {
       if (evento.target === cy) elegido = '';
@@ -288,34 +317,6 @@
   <!-- El grafo es un dibujo: la lista de temas en HTML está en la página (D-017). -->
   <div class="lienzo" bind:this={contenedor} role="img" aria-label="Mapa de temas y sus dependencias"></div>
 
-  <!-- Barra del tema elegido: también se usa sin mouse, con el selector. -->
-  <div class="barra">
-    <label class="lenguaje">
-      Tema
-      <select bind:value={elegido}>
-        <option value="" disabled>Elegí uno (o tocalo en el mapa)</option>
-        {#each mapa.temas as tema (tema.id)}
-          <option value={tema.id}>{tema.titulo}</option>
-        {/each}
-      </select>
-    </label>
-    <div class="estados" role="group" aria-label="Estado del tema">
-      {#each ESTADOS as estado (estado)}
-        <button
-          type="button"
-          aria-pressed={elegido !== '' && estadoDe(elegido) === estado}
-          disabled={elegido === ''}
-          onclick={() => marcar(estado)}
-        >
-          {NOMBRES_DE_ESTADO[estado]}
-        </button>
-      {/each}
-    </div>
-  </div>
-  {#if avisoProgreso}
-    <p class="aviso" role="status">{avisoProgreso}</p>
-  {/if}
-
   <div class="pie">
     <button type="button" onclick={() => cy?.fit(undefined, 30)}>Centrar mapa</button>
     {#if hayFiltro}
@@ -329,6 +330,84 @@
       {/if}
     </p>
   </div>
+
+  <!-- Panel del tema elegido: también se usa sin mouse, con el selector. -->
+  <section class="panel" aria-label="Tema elegido">
+    <label class="lenguaje">
+      Tema
+      <select bind:value={elegido}>
+        <option value="" disabled>Elegí uno (o tocalo en el mapa)</option>
+        {#each mapa.temas as t (t.id)}
+          <option value={t.id}>{t.titulo}</option>
+        {/each}
+      </select>
+    </label>
+
+    {#if tema}
+      <h3>{tema.titulo}</h3>
+      <p class="datos">
+        {nombreDeRama[tema.rama] ?? tema.rama} · {NIVELES[tema.nivel] ?? tema.nivel} · {tema.duracion_min} min
+        {#if tema.ejercicios > 0}· {tema.ejercicios} ejercicio{tema.ejercicios === 1 ? '' : 's'}{/if}
+      </p>
+      <p>{tema.descripcion}</p>
+
+      <div class="estados" role="group" aria-label="Estado del tema">
+        {#each ESTADOS as estado (estado)}
+          <button type="button" aria-pressed={estadoDe(elegido) === estado} onclick={() => marcar(estado)}>
+            {NOMBRES_DE_ESTADO[estado]}
+          </button>
+        {/each}
+      </div>
+
+      <h4>Conviene saber antes</h4>
+      {#if requisitos.length === 0}
+        <p>Nada: es un buen punto de partida.</p>
+      {:else}
+        <ol class="requisitos">
+          {#each requisitos as requisito (requisito.id)}
+            <li>
+              <span class="marca {estadoDe(requisito.id)}" aria-hidden="true">
+                {estadoDe(requisito.id) === 'dominado' ? '✓' : ''}
+              </span>
+              <button type="button" class="enlace" onclick={() => (elegido = requisito.id)}>
+                {temasPorId.get(requisito.id)?.titulo ?? requisito.id}
+              </button>
+              <span class="detalle">
+                ({NOMBRES_DE_ESTADO[estadoDe(requisito.id)].toLowerCase()}{requisito.directo ? '' : ', indirecto'})
+              </span>
+            </li>
+          {/each}
+        </ol>
+        <p class="detalle">
+          {faltan === 0
+            ? 'Ya dominás todo lo previo.'
+            : `Te falta${faltan === 1 ? '' : 'n'} ${faltan} de ${requisitos.length} por dominar.`}
+        </p>
+      {/if}
+
+      {#if relacionados.length > 0}
+        <h4>Temas relacionados</h4>
+        <ul class="requisitos">
+          {#each relacionados as relacionado (relacionado.id)}
+            <li>
+              <button type="button" class="enlace" onclick={() => (elegido = relacionado.id)}>
+                {temasPorId.get(relacionado.id)?.titulo ?? relacionado.id}
+              </button>: {relacionado.motivo}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+
+      {#if paginas[tema.id]}
+        <a class="abrir" href={paginas[tema.id]}>Abrir tema →</a>
+      {:else}
+        <p class="detalle">La página de este tema llega pronto.</p>
+      {/if}
+    {/if}
+  </section>
+  {#if avisoProgreso}
+    <p class="aviso" role="status">{avisoProgreso}</p>
+  {/if}
 </div>
 
 <style>
@@ -423,13 +502,60 @@
     color: var(--sl-color-bg);
     font-weight: bold;
   }
-  .barra {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-    margin-top: 0.75rem;
+  .panel {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+    font-size: 0.9rem;
+  }
+  .panel h3 {
+    margin: 0.75rem 0 0.15rem;
+    font-size: 1.25rem;
+    color: var(--sl-color-white);
+  }
+  .panel h4 {
+    margin: 1rem 0 0.4rem;
+    font-size: 0.95rem;
+    color: var(--sl-color-white);
+  }
+  .panel p {
+    margin: 0.4rem 0;
+  }
+  .datos,
+  .detalle {
     font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+  .requisitos {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  .requisitos li {
+    margin: 0.3rem 0;
+  }
+  .requisitos .marca {
+    margin-right: 0.3rem;
+    vertical-align: middle;
+  }
+  /* Botón con aspecto de enlace: cambia el tema elegido sin salir de la página. */
+  button.enlace {
+    display: inline;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    font-size: inherit;
+  }
+  .abrir {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.375rem;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    font-weight: 600;
+    text-decoration: none;
   }
   .estados {
     display: flex;

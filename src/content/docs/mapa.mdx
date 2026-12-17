@@ -4,7 +4,16 @@ description: Todos los temas de LcvtaCode y qué conviene saber antes de cada un
 ---
 
 import MapaEstudio from '../../components/MapaEstudio.svelte';
+import { getCollection } from 'astro:content';
 import mapa from '../../generated/mapa.json';
+
+{/* Temas que ya tienen página (por ahora, las de src/content/docs/teoria/).
+    Cuando H4 cree las demás, el botón "Abrir tema" aparece solo. */}
+export const paginas = Object.fromEntries(
+  (await getCollection('docs'))
+    .filter((pagina) => pagina.id.startsWith('teoria/'))
+    .map((pagina) => [pagina.id.slice('teoria/'.length), `/${pagina.id}/`]),
+);
 
 export const nombreDeRama = Object.fromEntries(mapa.ramas.map((rama) => [rama.id, rama.nombre]));
 export const tituloDe = Object.fromEntries(mapa.temas.map((tema) => [tema.id, tema.titulo]));
@@ -13,10 +22,10 @@ Cada punto es un tema y su color indica la rama. Las flechas van de lo que
 conviene saber antes hacia el tema que lo usa. Podés acercar, alejar y
 arrastrar el mapa, y filtrar por rama o por lenguaje: lo que no coincide
 queda atenuado, así seguís viendo sus requisitos. Tocá un tema (o elegilo
-debajo del mapa) para marcarlo como sin empezar, en curso o dominado: se
-guarda solo en este navegador.
+debajo del mapa) para ver qué conviene saber antes y marcarlo como sin
+empezar, en curso o dominado: se guarda solo en este navegador.
 
-<MapaEstudio client:only="svelte" mapa={mapa} />
+<MapaEstudio client:only="svelte" mapa={mapa} paginas={paginas} />
 
 ## Todos los temas
 

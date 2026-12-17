@@ -66,3 +66,31 @@ export function coincideConFiltro(tema, { ramas, lenguaje }) {
   if (!ramas.includes(tema.rama)) return false;
   return lenguaje === 'todos' || tema.lenguajes.includes(lenguaje);
 }
+
+// Todo lo que conviene saber antes de un tema: sus requisitos y los
+// requisitos de esos, sin repetir. Vienen en orden de estudio (primero los de
+// nivel más bajo; a igual nivel, por id) y marcan cuáles son directos.
+export function requisitosDe(temas, id) {
+  const porId = new Map(temas.map((tema) => [tema.id, tema]));
+  const directos = new Set(porId.get(id)?.depende_de ?? []);
+  const vistos = new Set();
+  const pendientes = [...directos];
+  while (pendientes.length > 0) {
+    const actual = pendientes.pop();
+    if (vistos.has(actual) || !porId.has(actual)) continue;
+    vistos.add(actual);
+    pendientes.push(...porId.get(actual).depende_de);
+  }
+
+  const niveles = calcularNiveles(temas);
+  return [...vistos]
+    .sort((a, b) => niveles.get(a) - niveles.get(b) || a.localeCompare(b))
+    .map((requisito) => ({ id: requisito, directo: directos.has(requisito) }));
+}
+
+// Temas relacionados con uno (puentes, sin dirección): [{id, motivo}].
+export function puentesDe(puentes, id) {
+  return puentes
+    .filter((puente) => puente.a === id || puente.b === id)
+    .map((puente) => ({ id: puente.a === id ? puente.b : puente.a, motivo: puente.motivo }));
+}

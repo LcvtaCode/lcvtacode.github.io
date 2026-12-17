@@ -26,7 +26,7 @@ lcvtacode/
     generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, MapaEstudio)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación,
-                           # mapa.js (niveles, posiciones y filtros de los temas, H3),
+                           # mapa.js (niveles, posiciones, filtros, requisitos y puentes, H3),
                            # progreso.js (estado de cada tema en IndexedDB, D-018)
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages

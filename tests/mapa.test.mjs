@@ -7,6 +7,8 @@ import {
   calcularPosiciones,
   coincideConFiltro,
   lenguajesUsados,
+  puentesDe,
+  requisitosDe,
 } from '../src/lib/mapa.js';
 
 // Datos chicos con la misma forma que src/generated/mapa.json.
@@ -54,4 +56,30 @@ test('el filtro exige rama activa y, si se elige, el lenguaje', () => {
   assert.equal(coincideConFiltro(logaritmos, { ramas: todas, lenguaje: 'c' }), false);
   assert.equal(coincideConFiltro(logaritmos, { ramas: ['lenguajes'], lenguaje: 'todos' }), false);
   assert.equal(coincideConFiltro(logaritmos, { ramas: [], lenguaje: 'todos' }), false);
+});
+
+test('requisitosDe incluye los indirectos, en orden de estudio', () => {
+  // Búsqueda binaria depende de bucles y listas; listas, de bucles.
+  assert.deepEqual(requisitosDe(TEMAS, 'busqueda-binaria'), [
+    { id: 'bucles', directo: true },
+    { id: 'listas', directo: true },
+  ]);
+  const conCadena = [...TEMAS, tema('ordenamiento', 'algoritmos', ['busqueda-binaria'])];
+  assert.deepEqual(requisitosDe(conCadena, 'ordenamiento'), [
+    { id: 'bucles', directo: false },
+    { id: 'listas', directo: false },
+    { id: 'busqueda-binaria', directo: true },
+  ]);
+});
+
+test('requisitosDe devuelve una lista vacía si no hay requisitos o el tema no existe', () => {
+  assert.deepEqual(requisitosDe(TEMAS, 'bucles'), []);
+  assert.deepEqual(requisitosDe(TEMAS, 'no-existe'), []);
+});
+
+test('puentesDe encuentra el puente desde cualquiera de los dos lados', () => {
+  const puentes = [{ a: 'busqueda-binaria', b: 'logaritmos', motivo: 'log₂(n) pasos.' }];
+  assert.deepEqual(puentesDe(puentes, 'logaritmos'), [{ id: 'busqueda-binaria', motivo: 'log₂(n) pasos.' }]);
+  assert.deepEqual(puentesDe(puentes, 'busqueda-binaria'), [{ id: 'logaritmos', motivo: 'log₂(n) pasos.' }]);
+  assert.deepEqual(puentesDe(puentes, 'bucles'), []);
 });
