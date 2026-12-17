@@ -34,7 +34,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 - [x] Script de Python que valida todos los temas (ids únicos, dependencias que existen, sin ciclos)
 - [x] Script que genera el JSON del mapa a partir del contenido
 - [x] 5 temas de ejemplo escritos completos
-- [ ] Guía `CONTRIBUIR.md` para que otros puedan sumar temas
+- [x] Guía `CONTRIBUIR.md` para que otros puedan sumar temas
 
 **Skills:** crear `/validar-contenido` y `/nuevo-tema`.
 **Listo cuando:** agregás un tema nuevo con solo crear una carpeta, y el validador avisa si hay errores.
