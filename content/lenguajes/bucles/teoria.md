@@ -67,16 +67,5 @@ for i in range(1, 100):
 ## Lo mismo en otros lenguajes
 
 En JavaScript y en C el `for` clásico tiene tres partes: inicio,
-condición y paso.
-
-```javascript
-for (let i = 1; i <= 5; i++) {
-  console.log(i);
-}
-```
-
-```c
-for (int i = 1; i <= 5; i++) {
-    printf("%d\n", i);
-}
-```
+condición y paso. Más abajo, en **Comparar lenguajes**, ves estos mismos
+programas en Python, JavaScript y C, uno al lado del otro.

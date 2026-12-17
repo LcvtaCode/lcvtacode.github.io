@@ -1,0 +1,72 @@
+ejemplos:
+  - titulo: La función de búsqueda binaria
+    explicacion: >
+      El algoritmo es el mismo en los tres. Cambia cómo se calcula el medio
+      (// en Python, Math.floor en JavaScript, división entera en C) y que
+      en C la función necesita recibir también la cantidad de elementos,
+      porque un arreglo no sabe cuánto mide.
+    salida: |
+      5
+      -1
+    python: |
+      def busqueda_binaria(lista, objetivo):
+          izq, der = 0, len(lista) - 1
+          while izq <= der:
+              medio = (izq + der) // 2
+              if lista[medio] == objetivo:
+                  return medio
+              elif lista[medio] < objetivo:
+                  izq = medio + 1
+              else:
+                  der = medio - 1
+          return -1
+
+      numeros = [2, 5, 8, 12, 16, 23, 38]
+      print(busqueda_binaria(numeros, 23))
+      print(busqueda_binaria(numeros, 7))
+    javascript: |
+      function busquedaBinaria(lista, objetivo) {
+        let izq = 0;
+        let der = lista.length - 1;
+        while (izq <= der) {
+          const medio = Math.floor((izq + der) / 2);
+          if (lista[medio] === objetivo) {
+            return medio;
+          } else if (lista[medio] < objetivo) {
+            izq = medio + 1;
+          } else {
+            der = medio - 1;
+          }
+        }
+        return -1;
+      }
+
+      const numeros = [2, 5, 8, 12, 16, 23, 38];
+      console.log(busquedaBinaria(numeros, 23));
+      console.log(busquedaBinaria(numeros, 7));
+    c: |
+      #include <stdio.h>
+
+      int busqueda_binaria(const int lista[], int cantidad, int objetivo) {
+          int izq = 0;
+          int der = cantidad - 1;
+          while (izq <= der) {
+              int medio = (izq + der) / 2;
+              if (lista[medio] == objetivo) {
+                  return medio;
+              } else if (lista[medio] < objetivo) {
+                  izq = medio + 1;
+              } else {
+                  der = medio - 1;
+              }
+          }
+          return -1;
+      }
+
+      int main(void) {
+          int numeros[] = {2, 5, 8, 12, 16, 23, 38};
+          int cantidad = sizeof(numeros) / sizeof(numeros[0]);
+          printf("%d\n", busqueda_binaria(numeros, cantidad, 23));
+          printf("%d\n", busqueda_binaria(numeros, cantidad, 7));
+          return 0;
+      }
