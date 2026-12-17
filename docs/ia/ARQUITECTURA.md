@@ -13,6 +13,9 @@ lcvtacode/
     <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml   # ver "Formato del contenido"
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
     copiar-pyodide.mjs     # (H1) copia Pyodide a public/pyodide/ antes de dev/build
+    validar_contenido.py   # (H2) revisa content/ contra el esquema (D-011, D-012)
+  tests/                   # (H2) tests de los scripts de Python (unittest)
+  requirements.txt         # (H2) dependencias de Python: PyYAML
   src/                     # (H1) sitio Astro + Starlight
     content/docs/          # páginas de Starlight (teoría, por ahora)
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, mapa)

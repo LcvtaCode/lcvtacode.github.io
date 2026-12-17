@@ -113,6 +113,19 @@ Formato: contexto, opciones, decisión y consecuencias.
   lugares: `src/content/docs/` (la que se publica) y `content/` (la fuente
   nueva). Cómo lee Astro `content/` se decide en la casilla 3.
 
+## D-012 · 2026-12-17 · PyYAML para los scripts de contenido
+- Contexto: casilla 2 de H2. Python no trae un lector de YAML incluido.
+- Opciones: PyYAML (estándar de hecho, ya instalado); ruamel.yaml (guarda
+  comentarios y números de línea, pero es más pesado y su API es más
+  compleja); escribir los temas en JSON (sin dependencia, pero peor para
+  quien escribe contenido).
+- Decisión: PyYAML ≥ 6, declarado en `requirements.txt`. Se usa
+  `safe_load` con un cargador que rechaza claves repetidas (PyYAML las pisa
+  sin avisar).
+- Consecuencias: quien valide contenido corre una vez
+  `python -m pip install -r requirements.txt`. Los tests del validador usan
+  `unittest` de la biblioteca estándar, sin dependencias extra.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.
