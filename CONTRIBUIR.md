@@ -51,6 +51,7 @@ puede repetirse en todo el sitio.
 content/algoritmos/recursion/
   tema.yaml          # datos del tema
   teoria.md          # la explicación
+  comparacion.yaml   # opcional: el mismo programa en cada lenguaje
   ejercicios/        # un archivo por ejercicio
     01-predecir.yaml
     02-implementar.yaml
@@ -106,8 +107,15 @@ Algunas pautas:
 - Los bloques ```python se ejecutan al verificar. Si querés mostrar un
   error a propósito (por ejemplo, un `IndexError`), ponelo en un bloque
   ```pycon (como en la consola, con `>>>`) o ```text, que no se ejecutan.
-- Si el tema existe en varios lenguajes, cerrá con una sección "Lo mismo en
-  otros lenguajes".
+- Si el tema existe en varios lenguajes, sumá un `comparacion.yaml`: el
+  mismo programa en cada lenguaje de `lenguajes`, con la salida que imprime.
+  La página lo muestra en dos columnas, una al lado de la otra. El formato
+  está en [`docs/ia/ARQUITECTURA.md`](docs/ia/ARQUITECTURA.md) y el modelo
+  es [`content/lenguajes/bucles/comparacion.yaml`](content/lenguajes/bucles/comparacion.yaml).
+  En C, cada programa va completo (`#include` y `main`).
+- El verificador corre cada programa de la comparación y compara su salida:
+  JavaScript con `node` y C con `gcc`. Si no tenés alguno instalado, ese
+  lenguaje se saltea con un aviso y lo comprueba el CI en tu pull request.
 
 ### 4. Ejercicios
 
@@ -194,6 +202,11 @@ Las dos cosas las comprueba `scripts/verificar_ejercicios.py` (paso 5).
 - No uses `input()`: el editor del sitio todavía no lo soporta. Los datos
   van en el código o como argumentos de la función.
 - Si un texto tiene ": " (por ejemplo, una pista), ponelo entre comillas.
+- En el sitio, las pistas se muestran de a una y la solución recién después
+  de verlas todas (o del primer intento, si no hay pistas). Escribí las
+  pistas para que cada una ayude un poco más que la anterior.
+- Para sumar un ejercicio a un tema existente con una IA, usá la skill
+  `/nuevo-ejercicio`.
 
 ### 5. Validar y verificar
 
@@ -263,6 +276,7 @@ proyecto (Claude Code lo carga solo a través de `CLAUDE.md`). En tu rama,
 la IA no tiene que reescribir `docs/ia/MEMORY.md`: tu avance va en la
 descripción del pull request.
 
-Con Claude Code, el repo trae dos skills: `/nuevo-tema` arma un tema
-completo (te propone un plan antes de escribir) y `/validar-contenido`
-corre las dos comprobaciones y explica cada error.
+Con Claude Code, el repo trae tres skills: `/nuevo-tema` arma un tema
+completo (te propone un plan antes de escribir), `/nuevo-ejercicio` suma un
+ejercicio a un tema existente y `/validar-contenido` corre las dos
+comprobaciones y explica cada error.

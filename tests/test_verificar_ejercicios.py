@@ -6,13 +6,17 @@ Correr desde la raíz del repositorio:
 
 import contextlib
 import io
+import shutil
 import sys
+import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import verificar_ejercicios  # noqa: E402
 from test_validar_contenido import (  # noqa: E402
+    COMPARACION,
     EJERCICIO_IMPLEMENTAR,
     EJERCICIO_PREDECIR,
     ContenidoDePrueba,
@@ -145,3 +149,53 @@ class TestVerificarEjercicios(ContenidoDePrueba):
         codigo, texto = self.correr("no-existe")
         self.assertEqual(codigo, 1)
         self.assertIn("No encontré", texto)
+
+
+class TestVerificarComparacion(ContenidoDePrueba):
+    """comparacion.yaml (D-021)."""
+
+    def correr(self, *argumentos):
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            codigo = verificar_ejercicios.main(["--contenido", str(self.raiz), *argumentos])
+        return codigo, salida.getvalue()
+
+    def crear(self, comparacion):
+        self.crear_tema("lenguajes", "bucles", extra="lenguajes: [python, javascript, c]\n")
+        self.escribir("lenguajes/bucles/comparacion.yaml", comparacion)
+
+    def test_python_con_salida_distinta(self):
+        self.crear("ejemplos:\n  - titulo: X\n    salida: |\n      2\n    python: print(1)\n")
+        codigo, texto = self.correr()
+        self.assertEqual(codigo, 1, texto)
+        self.assertIn("ejemplo 1 en python imprime '1\\n', se esperaba '2\\n'", texto)
+
+    @unittest.skipUnless(shutil.which("node"), "hace falta node")
+    def test_javascript_bien_y_con_error(self):
+        self.crear(
+            "ejemplos:\n"
+            "  - titulo: Bien\n    salida: |\n      1\n    javascript: console.log(1)\n"
+            "  - titulo: Mal\n    salida: ''\n    javascript: noExiste()\n"
+        )
+        codigo, texto = self.correr()
+        self.assertEqual(codigo, 1, texto)
+        self.assertIn("ejemplo 2 en javascript falla: ReferenceError: noExiste is not defined", texto)
+        self.assertNotIn("ejemplo 1", texto)
+
+    @unittest.skipUnless(shutil.which("gcc"), "hace falta gcc")
+    def test_c_compila_y_da_la_salida(self):
+        self.crear(COMPARACION)
+        codigo, texto = self.correr()
+        self.assertEqual(codigo, 0, texto)
+        self.assertIn("2 programa(s) dan la salida esperada", texto)
+
+    def test_sin_gcc_se_saltea_y_con_estricto_falla(self):
+        sin_gcc = lambda nombre: None if nombre == "gcc" else shutil.which(nombre)  # noqa: E731
+        self.crear(COMPARACION)
+        with mock.patch.object(verificar_ejercicios.shutil, "which", sin_gcc):
+            codigo, texto = self.correr()
+            self.assertEqual(codigo, 0, texto)
+            self.assertIn("se saltea c (falta gcc)", texto)
+            codigo, texto = self.correr("--estricto")
+            self.assertEqual(codigo, 1, texto)
+            self.assertIn("--estricto: no se pudo correr c (falta gcc)", texto)

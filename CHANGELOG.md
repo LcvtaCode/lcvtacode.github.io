@@ -2,6 +2,20 @@
 
 Qué cambió en cada hito.
 
+## H4 · Teoría, comparador y ejercicios (2026-12-17)
+- Página de cada tema en `/temas/<id>/`, armada desde `content/` con
+  pestañas Teoría, Visualizador y Práctica; el sidebar sale del mapa.
+- Comparador lado a lado: el mismo programa en Python, JavaScript y C;
+  Python y JavaScript se ejecutan en el navegador y C muestra su salida
+  verificada con `gcc` en el CI.
+- Ejercicios resolubles: predecir, completar, bug, implementar y traducir,
+  corregidos en el navegador con Pyodide, con un mensaje por caso de prueba,
+  errores con su línea y corte de bucles infinitos.
+- Pistas de a una y solución al final, servidas aparte (`ayuda.json`) para
+  que no aparezcan en la página ni en la búsqueda.
+- Skill `/nuevo-ejercicio`.
+- QA: rondas 7 y 8 en `docs/ia/QA.md`; 1 defecto corregido y verificado.
+
 ## H3 · Mapa de estudio interactivo (2026-12-17)
 - Página `/mapa/` con Cytoscape.js generada desde `content/`: cada tema
   debajo de sus requisitos, color por rama, dependencias y puentes.

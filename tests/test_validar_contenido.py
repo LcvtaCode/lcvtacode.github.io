@@ -374,6 +374,79 @@ class TestArreglosRonda3(ContenidoDePrueba):
         self.assertHayError("ponela entre comillas")
 
 
+COMPARACION = """\
+ejemplos:
+  - titulo: Imprimir 1
+    salida: |
+      1
+    python: |
+      print(1)
+    c: |
+      #include <stdio.h>
+      int main(void) { printf("1\\n"); return 0; }
+"""
+
+
+class TestComparacion(ContenidoDePrueba):
+    """comparacion.yaml (D-021)."""
+
+    def crear(self, comparacion=COMPARACION, lenguajes="[python, c]"):
+        self.crear_tema("lenguajes", "bucles", extra=f"lenguajes: {lenguajes}\n")
+        self.escribir("lenguajes/bucles/comparacion.yaml", comparacion)
+
+    def test_comparacion_valida(self):
+        self.crear()
+        self.assertSinErrores()
+
+    def test_sin_comparacion_tambien_es_valido(self):
+        self.crear_tema("lenguajes", "bucles", extra="lenguajes: [python]\n")
+        self.assertSinErrores()
+
+    def test_hacen_falta_dos_lenguajes(self):
+        self.crear(
+            "ejemplos:\n  - titulo: X\n    salida: ''\n    python: print()\n",
+            lenguajes="[python]",
+        )
+        self.assertHayError("al menos dos lenguajes")
+
+    def test_falta_un_lenguaje_del_tema(self):
+        self.crear(lenguajes="[python, javascript, c]")
+        self.assertHayError("al ejemplo 1 le falta el campo obligatorio 'javascript'")
+
+    def test_lenguaje_que_no_esta_en_el_tema(self):
+        self.crear(COMPARACION + "    javascript: console.log(1)\n")
+        self.assertHayError("trae código en 'javascript', que no está en 'lenguajes'")
+
+    def test_campo_desconocido_y_salida_que_no_es_texto(self):
+        self.crear(COMPARACION.replace("salida: |\n      1\n", "salida: [1]\n    titlo: X\n"))
+        errores = self.validar()
+        self.assertTrue(any("campo desconocido 'titlo' en el ejemplo 1" in e for e in errores), errores)
+        self.assertTrue(any("'salida' debe ser un texto" in e for e in errores), errores)
+
+    def test_ejemplos_vacios_o_que_no_son_mapas(self):
+        self.crear("ejemplos: []\n")
+        self.assertHayError("'ejemplos' debe ser una lista con al menos un ejemplo")
+        self.crear("ejemplos:\n  - print(1)\n")
+        self.assertHayError("el ejemplo 1 debe tener campos")
+
+    def test_codigo_vacio_y_campo_raiz_desconocido(self):
+        self.crear(COMPARACION.replace("python: |\n      print(1)\n", "python: ''\n") + "ejemplo: 1\n")
+        errores = self.validar()
+        self.assertTrue(any("'python' debe ser un texto no vacío" in e for e in errores), errores)
+        self.assertTrue(any("campo desconocido 'ejemplo'" in e for e in errores), errores)
+
+    def test_sugiere_renombrar_comparacion_yml(self):
+        self.crear_tema("lenguajes", "bucles", extra="lenguajes: [python, c]\n")
+        self.escribir("lenguajes/bucles/comparacion.yml", COMPARACION)
+        self.assertHayError("renombralo a comparacion.yaml")
+
+    def test_lenguajes_invalidos_no_hacen_caer_la_comparacion(self):
+        self.crear(lenguajes="[[python]]")
+        errores = self.validar()
+        self.assertTrue(any("'lenguajes' debe ser una lista" in e for e in errores), errores)
+        self.assertFalse(any("comparacion.yaml" in e for e in errores), errores)
+
+
 class TestLineaDeComandos(unittest.TestCase):
     def test_carpeta_inexistente_devuelve_1(self):
         self.assertEqual(validar_contenido.main(["no/existe/esta/carpeta"]), 1)

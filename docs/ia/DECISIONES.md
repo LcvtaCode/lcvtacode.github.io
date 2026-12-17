@@ -233,7 +233,90 @@ Formato: contexto, opciones, decisión y consecuencias.
   dirección. Entrar a `/mapa/` sin `?ruta=` (por ejemplo, desde el menú) la
   muestra vacía; recordar la última ruta puede sumarse en H5.
 
+## D-020 · 2026-12-17 · Páginas de tema armadas desde `content/` con colecciones de Astro
+- Contexto: casilla 1 de H4 y pendiente de D-013. La teoría de búsqueda
+  binaria está en dos lugares: `src/content/docs/teoria/` (publicada) y
+  `content/` (fuente de H2). La página de tema necesita pestañas Teoría,
+  Visualizador y Práctica con islas interactivas.
+- Opciones: **colecciones de Astro con el loader `glob()` sobre `content/`
+  y una ruta `.astro` propia dentro del layout de Starlight
+  (`StarlightPage`)**; cambiar el loader de la colección `docs` de Starlight
+  para que lea `content/` (exige `title` en `teoria.md` y fuerza las
+  pestañas dentro de Markdown); generar `.md` en `src/content/docs/` con
+  Python (más archivos generados, difícil componer pestañas).
+- Decisión: `content/` es la única fuente. Astro lee `tema.yaml` y
+  `teoria.md` con colecciones propias y cada tema tiene su página en una
+  ruta `.astro` con `StarlightPage`; las pestañas son un componente propio.
+  Se borra la copia de `src/content/docs/teoria/`.
+- Consecuencias: las páginas de tema no aparecen solas en el sidebar de
+  Starlight; hay que armarlo (se define en la casilla 1). Cambia la
+  dirección de las páginas de teoría; la vieja `/teoria/busqueda-binaria/`
+  redirige a la nueva para no romper links.
+
+## D-021 · 2026-12-17 · Comparador de lenguajes: YAML, dos columnas y C sin ejecutar
+- Contexto: casilla 2 de H4 (comparador lado a lado de Python, JavaScript
+  y C). Ejecutar C en el navegador no tiene una opción gratuita, liviana y
+  mantenida evidente.
+- Opciones del contenido: **`comparacion.yaml` por tema**; archivos reales
+  (`ejemplo.py`, `.js`, `.c`); bloques marcados dentro de `teoria.md`.
+  Para C: **mostrar el código y su salida verificada con `gcc` en el CI**;
+  un intérprete de C en JavaScript o TCC/picoc en WebAssembly (soporte
+  parcial o proyectos poco mantenidos); Clang en WebAssembly (decenas de
+  MB); APIs externas (Godbolt, Wandbox: cupos, contradice las reglas).
+- Decisión: cada ejemplo trae el programa en todos los lenguajes del tema y
+  una `salida` común. La página lo muestra en dos columnas con un selector
+  de lenguaje cada una (por defecto Python y JavaScript); en un celular, una
+  debajo de la otra. Python se ejecuta con Pyodide y JavaScript en un Web
+  Worker propio (`src/lib/js-worker.js`), sin dependencias. C muestra la
+  salida esperada. El componente es `.astro` con un script propio, no
+  Svelte (D-002): así el código se resalta con Expressive Code al construir,
+  sin sumar `@codemirror/lang-javascript` ni `lang-cpp`.
+- Consecuencias: el verificador suma `node` y `gcc` (se saltean con aviso
+  si faltan); el CI los tiene. Ejecutar C en el navegador queda en
+  Pendientes; si aparece una opción estable, se revisa esta decisión.
+
+## D-022 · 2026-12-17 · Ejercicios resolubles y corrección en el navegador
+- Contexto: casillas 3 y 4 de H4. Los 12 ejercicios (todos en Python) se
+  mostraban solo para leer; hay que resolverlos y corregirlos con mensajes
+  claros, igual que los comprueba el verificador (`funcion(*entrada) ==
+  salida`).
+- Opciones: **un mensaje `probar` en `python-worker.js`** que define el
+  código y llama a la función con cada prueba; o agregar un arnés en Python
+  al final del código del usuario (los errores marcan líneas que no
+  escribió). Para el editor: **sacar CodeMirror a `src/lib/editor.js`** o
+  sumarle props a `EditorPython`. Para predecir: **respuesta escrita** u
+  opciones múltiples (cambia el formato del contenido).
+- Decisión: `Ejercicio.svelte` con un editor por ejercicio. predecir compara
+  la respuesta con `salida_esperada` línea por línea, sin espacios al final
+  (no hace falta ejecutar: el verificador garantiza que coinciden).
+  completar avisa si queda un `___`. bug, implementar y traducir corren las
+  pruebas con `probar`, que devuelve por prueba la llamada, lo esperado y lo
+  obtenido con `repr` de Python, o el error con su línea. El límite es de
+  5 s, como en el comparador (`ejecutar-codigo.js`). El código de solo
+  lectura (predecir y el origen de traducir) se resalta con Expressive Code
+  y llega al componente como slot.
+- Consecuencias: nada se guarda todavía (el progreso es de H5). Un ejercicio
+  en otro lenguaje se muestra con un aviso de que aún no se corrige en el
+  navegador. Las pistas y la solución quedan para la casilla 5.
+
+## D-023 · 2026-12-17 · Pistas y solución en un JSON aparte, pedido al usarlas
+- Contexto: casilla 5 de H4 (pistas progresivas y solución al final). Un
+  sitio estático no puede esconder nada: lo que llega al navegador se puede
+  leer. Lo que sí se puede evitar es ver la solución por accidente.
+- Opciones: incluirlas en las props de `Ejercicio` (quedan en el HTML y en el
+  índice de búsqueda); **un JSON por tema (`/temas/<id>/ayuda.json`) que se
+  pide la primera vez que alguien toca "Ver una pista" o "Ver la solución"**.
+- Decisión: endpoint estático `src/pages/temas/[id]/ayuda.json.ts` con
+  `{ <id del ejercicio>: { pistas, solucion } }`. Las pistas se muestran de a
+  una. La solución se habilita después de ver todas las pistas, de resolver
+  el ejercicio o, si no tiene pistas, del primer intento; y pide un segundo
+  clic para confirmarla. En "predecir" la solución es la explicación.
+- Consecuencias: el HTML del tema no trae pistas ni soluciones (no las
+  indexa Pagefind). Sin conexión, la ayuda que no se pidió antes no carga y
+  se avisa. El progreso de pistas vistas no se guarda (H5).
+
 ## Pendientes (para más adelante)
+- Ejecutar C en el navegador (D-021): cuando haya una opción liviana, mantenida y gratuita.
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.
 - Dominio propio: solo si llegan donaciones.

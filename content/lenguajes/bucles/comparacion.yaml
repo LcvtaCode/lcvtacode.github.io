@@ -1,0 +1,92 @@
+ejemplos:
+  - titulo: Contar del 1 al 5 con for
+    explicacion: >
+      En Python, for recorre los valores de range. En JavaScript y en C, el
+      for clásico tiene tres partes separadas por punto y coma: inicio,
+      condición y paso.
+    salida: |
+      1
+      2
+      3
+      4
+      5
+    python: |
+      for i in range(1, 6):
+          print(i)
+    javascript: |
+      for (let i = 1; i <= 5; i++) {
+        console.log(i);
+      }
+    c: |
+      #include <stdio.h>
+
+      int main(void) {
+          for (int i = 1; i <= 5; i++) {
+              printf("%d\n", i);
+          }
+          return 0;
+      }
+
+  - titulo: Dividir a la mitad con while
+    explicacion: >
+      while funciona igual en los tres. Cambia la división entera: en Python
+      es //, en JavaScript hay que redondear con Math.floor y en C la
+      división entre enteros ya descarta los decimales.
+    salida: |
+      50
+      25
+      12
+      6
+      3
+      1
+    python: |
+      n = 100
+      while n > 1:
+          n = n // 2
+          print(n)
+    javascript: |
+      let n = 100;
+      while (n > 1) {
+        n = Math.floor(n / 2);
+        console.log(n);
+      }
+    c: |
+      #include <stdio.h>
+
+      int main(void) {
+          int n = 100;
+          while (n > 1) {
+              n = n / 2;
+              printf("%d\n", n);
+          }
+          return 0;
+      }
+
+  - titulo: El patrón del acumulador
+    explicacion: >
+      La variable total arranca en cero y suma un número en cada vuelta. En
+      C hay que declarar su tipo (int) antes de usarla.
+    salida: |
+      55
+    python: |
+      total = 0
+      for i in range(1, 11):
+          total += i
+      print(total)
+    javascript: |
+      let total = 0;
+      for (let i = 1; i <= 10; i++) {
+        total += i;
+      }
+      console.log(total);
+    c: |
+      #include <stdio.h>
+
+      int main(void) {
+          int total = 0;
+          for (int i = 1; i <= 10; i++) {
+              total += i;
+          }
+          printf("%d\n", total);
+          return 0;
+      }

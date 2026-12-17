@@ -738,6 +738,136 @@ criterio de aprobación.
 
 ---
 
+## Ronda 7 · 2026-12-17 · H4 completo
+
+**Versión probada:** rama `h4-teoria-ejercicios`, commit `3592c8d`, sin
+desplegar (producción sigue en `main`).
+**Entorno:** Windows 11, Node 24, npm 11, Python 3.14; sitio con
+`npm run preview` (build de producción) en Chromium (panel de Claude) en
+escritorio, 375 px y 320 px, tema claro y oscuro.
+**No cubierto:** producción (H4 no está publicado), Firefox y Safari, un
+teléfono real, lector de pantalla real, C en local (no hay `gcc`: se
+verificó en el CI, run 50081147083).
+
+### Resumen
+
+| Área | Casos | ✅ | ❌ | ⚠️ |
+|---|---|---|---|---|
+| Criterio "Listo cuando" | 1 | 1 | 0 | 0 |
+| Build, tests y contenido | 4 | 4 | 0 | 0 |
+| Página de tema y comparador | 4 | 4 | 0 | 0 |
+| Ejercicios y corrección | 9 | 9 | 0 | 0 |
+| Pistas y solución | 5 | 5 | 0 | 0 |
+| Accesibilidad y responsive | 5 | 4 | 1 | 0 |
+| Regresión del sitio | 4 | 4 | 0 | 0 |
+| **Total** | **32** | **31** | **1** | **0** |
+
+**Defectos:** 0 críticos · 0 altos · 1 medio · 0 bajos.
+**Veredicto:** H4 cumple su objetivo. **Pasa el criterio de aprobación** en
+críticos y altos; recomiendo arreglar BUG-030 ya (es chico).
+
+### Matriz de pruebas
+
+#### Criterio "Listo cuando"
+| ID | Caso | Resultado |
+|---|---|---|
+| L-01 | Un tema completo (Listas): teoría, comparador, 3 ejercicios resueltos con corrección, pistas y solución | ✅ |
+
+#### Build, tests y contenido
+| ID | Caso | Resultado |
+|---|---|---|
+| G-01 | `npm ci` con los servidores apagados (E-002) y `npm run build`: 8 páginas y 5 `ayuda.json` | ✅ |
+| G-02 | `npm test` (32) y `python -m unittest discover tests` (82, 1 salteado) | ✅ |
+| G-03 | Validador (5 temas, 12 ejercicios) y verificador (20 archivos) | ✅ |
+| G-04 | CI con `--estricto`: los 21 programas de las comparaciones, C incluido | ✅ |
+
+#### Página de tema y comparador
+| ID | Caso | Resultado |
+|---|---|---|
+| T-01 | Títulos: h1 del tema → h2 de la teoría → h3 de cada ejercicio | ✅ |
+| T-02 | `/temas/no-existe/` responde 404 con la página de error | ✅ |
+| T-03 | Búsqueda (Pagefind): encuentra la teoría, los enunciados y el comparador; no indexa pistas ni soluciones | ✅ |
+| T-04 | El mapa enlaza "Abrir tema" a las 5 páginas | ✅ |
+
+#### Ejercicios y corrección
+| ID | Caso | Resultado |
+|---|---|---|
+| E-01 | Predecir: vacío, incorrecto (línea marcada) y correcto | ✅ |
+| E-02 | Completar con `___` pendiente (aviso, no cuenta como intento) y resuelto | ✅ |
+| E-03 | Bug: código inicial 2 de 3; arreglado 3 de 3 | ✅ |
+| E-04 | Función con otro nombre, error de sintaxis con línea y `NameError` por prueba | ✅ |
+| E-05 | Bucle infinito: se corta a los 5 s y la siguiente prueba anda | ✅ |
+| E-06 | Dos ejercicios probados a la vez: se encolan y los dos terminan | ✅ |
+| E-07 | `input()` en una prueba: mensaje claro por cada caso | ✅ |
+| E-08 | Ctrl+Enter dentro del editor prueba; Reiniciar vuelve al código inicial y limpia | ✅ |
+| E-09 | El HTML del tema no trae pistas ni soluciones | ✅ |
+
+#### Pistas y solución
+| ID | Caso | Resultado |
+|---|---|---|
+| P-01 | Pistas de a una con "(n de N)"; un solo pedido de `ayuda.json` por página | ✅ |
+| P-02 | La solución se habilita después de todas las pistas y pide confirmar | ✅ |
+| P-03 | Predecir resuelto: la solución se habilita sin pistas y se muestra como "Explicación" | ✅ |
+| P-04 | Sin conexión: "No se pudo cargar la ayuda…"; al volver la conexión, reintenta | ✅ |
+| P-05 | Un intento fallido no habilita la solución si hay pistas sin ver | ✅ |
+
+#### Accesibilidad y responsive
+| ID | Caso | Resultado |
+|---|---|---|
+| A-01 | 320 px y 375 px: sin desborde horizontal en ejercicios ni comparador | ✅ |
+| A-02 | Contraste del texto nuevo: 7:1 o más en claro y en oscuro | ✅ |
+| A-03 | Textarea de predecir con su `label`; editor con `aria-label` | ✅ |
+| A-04 | Tab indenta en el editor y Esc + Tab pasa a "▶ Probar" con foco visible | ✅ |
+| A-05 | El editor de los ejercicios no avisa cómo salir con el teclado | ❌ BUG-030 |
+
+#### Regresión del sitio
+| ID | Caso | Resultado |
+|---|---|---|
+| R-01 | Editor de la teoría: ejemplo, `end=""`, traceback, `while True` + Detener, 20 000 líneas | ✅ |
+| R-02 | Visualizador: anima la búsqueda y valida el número fuera de rango | ✅ |
+| R-03 | Mapa con `?ruta=`: hidrata, arma la ruta y muestra el aviso de ruta compartida | ✅ |
+| R-04 | Consola: sin errores del build actual (un `DataCloneError` de un bundle anterior, ya arreglado, E-011) | ✅ |
+
+### Defectos
+
+### BUG-030 · Media · El editor de los ejercicios no avisa cómo salir con el teclado
+- Dónde: Práctica, ejercicios de completar, bug, implementar y traducir.
+- Pasos: entrar al editor con Tab y volver a tocar Tab.
+- Esperado: como en "Probalo en Python", un texto que diga "Ctrl+Enter
+  prueba · Tab indenta · Esc y Tab sale" (WCAG 2.1.2: si salir pide algo
+  distinto de Tab, hay que avisarlo).
+- Obtenido: Tab indenta y no hay ningún texto que diga cómo salir.
+- Causa probable: al pasar a `crearEditorPython` el aviso quedó solo en
+  `EditorPython.svelte`.
+- Propuesta: agregar el mismo aviso en la barra de `Ejercicio.svelte`.
+- Estado: verificado (2026-12-17)
+
+### Observaciones (no son defectos)
+- `npm audit` muestra 7 avisos moderados en dependencias de Astro y Svelte;
+  ya estaban antes de H4 (que no cambió `package.json`). Revisarlos al
+  actualizar dependencias.
+- La solución de un ejercicio de código no se puede cargar en el editor con
+  un botón; hay que copiarla. Se puede sumar más adelante si hace falta.
+
+---
+
+## Ronda 8 · 2026-12-17 · Verificación de arreglos de H4
+
+**Versión probada:** rama `h4-teoria-ejercicios` con el arreglo de BUG-030,
+`npm run preview` en Chromium (panel de Claude): escritorio y 320 px.
+
+| Defecto | Prueba repetida | Resultado |
+|---|---|---|
+| BUG-030 | En bug e implementar, la barra dice "Ctrl+Enter prueba · Tab indenta · Esc y Tab sale"; en predecir (sin editor) no aparece. A 320 px baja de línea sin desbordar (borde derecho en 304 px). | ✅ |
+
+**Regresión:** `npm run build` (8 páginas), `npm test` (32),
+`python -m unittest discover tests` (82).
+
+**Veredicto:** 1 de 1 defecto verificado. 0 defectos abiertos: H4 pasa el
+criterio de aprobación.
+
+---
+
 ## Lista de regresión (correr antes de aprobar cada hito)
 
 1. `npm ci` y `npm run build` sin errores (con el servidor de dev apagado).
@@ -754,3 +884,5 @@ criterio de aprobación.
    `python scripts/verificar_ejercicios.py` sin errores.
 9. Mapa (desde H3): `npm test`; en `/mapa/`, filtrar, marcar un estado y
    recargar, armar una ruta de 3 temas, recargar con `?ruta=` y copiar el link.
+10. Temas (desde H4): en `/temas/listas/`, resolver un ejercicio de cada
+    tipo bien y mal, ver las pistas y la solución, y abrir el comparador.

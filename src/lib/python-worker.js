@@ -2,8 +2,10 @@
 // Así la página no se congela, y un bucle infinito se corta con worker.terminate().
 //
 // Mensajes que recibe:  { tipo: 'ejecutar', codigo }
+//                       { tipo: 'probar', codigo, funcion, pruebas: [{ entrada, salida }] } (D-022)
 // Mensajes que envía:   { tipo: 'cargando' } · { tipo: 'listo' }
-//                       { tipo: 'salida', partes: [{ texto, esError }] } · { tipo: 'fin' }
+//                       { tipo: 'salida', partes: [{ texto, esError }] }
+//                       { tipo: 'resultado', datos } (solo con 'probar', antes de 'fin') · { tipo: 'fin' }
 
 // Pyodide se sirve desde el propio sitio (public/pyodide/, ver scripts/copiar-pyodide.mjs).
 const indexURL = `${import.meta.env.BASE_URL}pyodide/`.replace(/\/+/g, '/');
@@ -40,6 +42,51 @@ function crearEscritor(esError) {
   };
 }
 
+// Funciones de Python del corrector. Los errores se cuentan sobre el código del
+// usuario, que se compila como "<exec>" (el mismo nombre que filtra limpiarError).
+const PROBADOR = `
+def _lcvtacode_corto(texto, maximo=200):
+    return texto if len(texto) <= maximo else texto[:maximo] + "…"
+
+def _lcvtacode_error(error):
+    import traceback
+    linea = None
+    if isinstance(error, SyntaxError) and error.filename == "<exec>":
+        linea = error.lineno
+        mensaje = f"{type(error).__name__}: {error.msg}"
+    else:
+        for paso in traceback.extract_tb(error.__traceback__):
+            if paso.filename == "<exec>":
+                linea = paso.lineno
+        mensaje = f"{type(error).__name__}: {error}"
+    return _lcvtacode_corto(mensaje) + (f" (línea {linea})" if linea else "")
+
+def _lcvtacode_probar(codigo, funcion, pruebas_json):
+    import json
+    espacio = {"__name__": "__main__"}
+    try:
+        exec(compile(codigo, "<exec>", "exec"), espacio)
+    except (Exception, SystemExit) as error:
+        return json.dumps({"error": _lcvtacode_error(error)})
+    f = espacio.get(funcion)
+    if not callable(f):
+        return json.dumps({"falta_funcion": True})
+    resultados = []
+    for prueba in json.loads(pruebas_json):
+        entrada = prueba["entrada"]
+        # La llamada se arma antes de ejecutar: la función podría modificar la entrada.
+        llamada = _lcvtacode_corto(f"{funcion}({', '.join(repr(a) for a in entrada)})")
+        esperado = _lcvtacode_corto(repr(prueba["salida"]))
+        try:
+            obtenido = f(*entrada)
+            ok = bool(obtenido == prueba["salida"])
+            resultados.append({"llamada": llamada, "esperado": esperado, "ok": ok,
+                               "obtenido": _lcvtacode_corto(repr(obtenido))})
+        except (Exception, SystemExit) as error:
+            resultados.append({"llamada": llamada, "esperado": esperado, "error": _lcvtacode_error(error)})
+    return json.dumps({"pruebas": resultados})
+`;
+
 let pyodideListo = null; // promesa de carga (se crea una sola vez)
 
 function cargarPyodide() {
@@ -61,6 +108,11 @@ def _input_no_disponible(*args, **kwargs):
     raise RuntimeError("input() todavía no está disponible en este editor")
 builtins.input = _input_no_disponible
 `, { filename: '<lcvtacode>' });
+
+      // Corrector de ejercicios (D-022). Compara igual que scripts/verificar_ejercicios.py:
+      // funcion(*entrada) == salida. Devuelve un JSON con, por cada prueba, la llamada,
+      // lo esperado y lo obtenido (con repr de Python) o el error con su línea.
+      pyodide.runPython(PROBADOR, { filename: '<lcvtacode>' });
 
       postMessage({ tipo: 'listo' });
       return pyodide;
@@ -102,6 +154,7 @@ function limpiarError(mensaje) {
 }
 
 self.onmessage = async (evento) => {
+  if (evento.data.tipo === 'probar') return probar(evento.data);
   if (evento.data.tipo !== 'ejecutar') return;
   let pyodide = null;
   try {
@@ -122,3 +175,25 @@ self.onmessage = async (evento) => {
     postMessage({ tipo: 'fin' });
   }
 };
+
+// Corre las pruebas de un ejercicio (D-022). Lo que imprima el código del
+// usuario llega como salida normal; el resultado de las pruebas, aparte.
+async function probar({ codigo, funcion, pruebas }) {
+  let pyodide = null;
+  try {
+    pyodide = await cargarPyodide();
+    const probarEnPython = pyodide.globals.get('_lcvtacode_probar');
+    try {
+      const datos = JSON.parse(probarEnPython(codigo, funcion, JSON.stringify(pruebas)));
+      postMessage({ tipo: 'resultado', datos });
+    } finally {
+      probarEnPython.destroy();
+    }
+  } catch (error) {
+    postMessage({ tipo: 'resultado', datos: { error: limpiarError(String(error.message ?? error)).trim() } });
+  } finally {
+    try { pyodide?.runPython('import sys\nsys.stdout.flush()\nsys.stderr.flush()'); } catch { /* sin salida pendiente */ }
+    enviarSalida();
+    postMessage({ tipo: 'fin' });
+  }
+}

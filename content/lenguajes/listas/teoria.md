@@ -80,4 +80,5 @@ binaria, solo funcionan sobre listas ordenadas.
 
 En JavaScript se llaman **arreglos** (arrays) y se usan casi igual:
 `notas.length`, `notas.push(8)`. En C los arreglos tienen un tamaño fijo
-que se decide al crearlos: `int notas[4] = {7, 9, 4, 10};`.
+que se decide al crearlos: `int notas[4] = {7, 9, 4, 10};`. Más abajo, en **Comparar
+lenguajes**, ves los mismos programas en los tres lenguajes.

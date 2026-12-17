@@ -286,6 +286,71 @@ def validar_teoria(carpeta, errores):
 
 
 # ---------------------------------------------------------------------------
+# Validación de la comparación entre lenguajes (D-021)
+# ---------------------------------------------------------------------------
+
+def validar_comparacion(carpeta, lenguajes_tema, errores):
+    """Revisa comparacion.yaml, si existe.
+
+    lenguajes_tema es la lista 'lenguajes' del tema, o None si tema.yaml no
+    se pudo leer o la lista es inválida (ya se avisó): entonces no se exige
+    ningún lenguaje en particular.
+    """
+    ruta = carpeta / "comparacion.yaml"
+    if not ruta.is_file():
+        if (carpeta / "comparacion.yml").is_file():
+            errores.agregar(carpeta, "encontré comparacion.yml: renombralo a comparacion.yaml")
+        return
+    datos = leer_yaml(ruta, errores)
+    if datos is None:
+        return
+    revisar_campos(datos, {"ejemplos": True}, ruta, errores)
+
+    if lenguajes_tema is not None and len(set(lenguajes_tema)) < 2:
+        errores.agregar(
+            ruta,
+            "para comparar hacen falta al menos dos lenguajes en 'lenguajes' de tema.yaml",
+        )
+
+    ejemplos = datos.get("ejemplos")
+    if "ejemplos" not in datos:
+        return
+    if not isinstance(ejemplos, list) or not ejemplos:
+        errores.agregar(ruta, "'ejemplos' debe ser una lista con al menos un ejemplo")
+        return
+
+    for i, ejemplo in enumerate(ejemplos, start=1):
+        if not isinstance(ejemplo, dict):
+            errores.agregar(ruta, f"el ejemplo {i} debe tener campos (titulo, salida y el código de cada lenguaje)")
+            continue
+        esquema = {"titulo": True, "explicacion": False, "salida": True}
+        if lenguajes_tema is None:
+            esquema.update({lenguaje: False for lenguaje in sorted(LENGUAJES)})
+        else:
+            esquema.update({lenguaje: True for lenguaje in lenguajes_tema})
+        for campo, obligatorio in esquema.items():
+            if obligatorio and campo not in ejemplo:
+                errores.agregar(ruta, f"al ejemplo {i} le falta el campo obligatorio '{campo}'")
+        for campo in ejemplo:
+            if campo in esquema:
+                continue
+            if es_uno_de(campo, LENGUAJES):
+                errores.agregar(
+                    ruta,
+                    f"el ejemplo {i} trae código en '{campo}', que no está en 'lenguajes' de tema.yaml",
+                )
+            else:
+                errores.agregar(ruta, f"campo desconocido '{campo}' en el ejemplo {i} (¿error de tipeo?)")
+
+        for campo in ("titulo", "explicacion", *sorted(LENGUAJES)):
+            if campo in ejemplo and not es_texto(ejemplo[campo]):
+                errores.agregar(ruta, f"en el ejemplo {i}, '{campo}' debe ser un texto no vacío")
+        # La salida puede ser vacía (un programa que no imprime nada).
+        if "salida" in ejemplo and not isinstance(ejemplo["salida"], str):
+            errores.agregar(ruta, f"en el ejemplo {i}, 'salida' debe ser un texto (usá | para varias líneas)")
+
+
+# ---------------------------------------------------------------------------
 # Validación de ejercicios
 # ---------------------------------------------------------------------------
 
@@ -481,6 +546,9 @@ def validar(raiz, carpeta_componentes=None):
             if datos is None:
                 continue
             tema = validar_tema(carpeta, datos, ruta, errores, carpeta_componentes)
+            lenguajes = datos.get("lenguajes", [])
+            lenguajes_validos = isinstance(lenguajes, list) and all(es_uno_de(l, LENGUAJES) for l in lenguajes)
+            validar_comparacion(carpeta, lenguajes if lenguajes_validos else None, errores)
             tema_id = datos.get("id")
             if not isinstance(tema_id, str):
                 continue

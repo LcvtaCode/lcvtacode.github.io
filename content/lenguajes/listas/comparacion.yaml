@@ -1,0 +1,97 @@
+ejemplos:
+  - titulo: Posiciones y cantidad
+    explicacion: >
+      En los tres lenguajes las posiciones empiezan en 0. Python acepta
+      índices negativos para contar desde el final; JavaScript y C no. En C
+      la cantidad se calcula con sizeof: el tamaño del arreglo dividido el
+      tamaño de un elemento.
+    salida: |
+      7
+      10
+      4
+    python: |
+      notas = [7, 9, 4, 10]
+      print(notas[0])
+      print(notas[-1])
+      print(len(notas))
+    javascript: |
+      const notas = [7, 9, 4, 10];
+      console.log(notas[0]);
+      console.log(notas[notas.length - 1]);
+      console.log(notas.length);
+    c: |
+      #include <stdio.h>
+
+      int main(void) {
+          int notas[] = {7, 9, 4, 10};
+          int cantidad = sizeof(notas) / sizeof(notas[0]);
+          printf("%d\n", notas[0]);
+          printf("%d\n", notas[cantidad - 1]);
+          printf("%d\n", cantidad);
+          return 0;
+      }
+
+  - titulo: Recorrer y promediar
+    explicacion: >
+      Python y JavaScript recorren cada elemento directamente; en C se
+      recorre por posición. En C, dividir dos enteros descarta los
+      decimales: por eso la suma se convierte a double antes de dividir.
+    salida: |
+      Promedio: 7.5
+    python: |
+      notas = [7, 9, 4, 10]
+      suma = 0
+      for nota in notas:
+          suma += nota
+      print("Promedio:", suma / len(notas))
+    javascript: |
+      const notas = [7, 9, 4, 10];
+      let suma = 0;
+      for (const nota of notas) {
+        suma += nota;
+      }
+      console.log("Promedio:", suma / notas.length);
+    c: |
+      #include <stdio.h>
+
+      int main(void) {
+          int notas[] = {7, 9, 4, 10};
+          int cantidad = sizeof(notas) / sizeof(notas[0]);
+          int suma = 0;
+          for (int i = 0; i < cantidad; i++) {
+              suma += notas[i];
+          }
+          printf("Promedio: %.1f\n", (double) suma / cantidad);
+          return 0;
+      }
+
+  - titulo: Agregar al final
+    explicacion: >
+      Las listas de Python y los arreglos de JavaScript crecen solos. En C
+      el arreglo tiene un tamaño fijo: se reserva lugar de más y se lleva
+      la cuenta de cuántos elementos se usan.
+    salida: |
+      5
+      8
+    python: |
+      notas = [7, 9, 4, 10]
+      notas.append(8)
+      print(len(notas))
+      print(notas[-1])
+    javascript: |
+      const notas = [7, 9, 4, 10];
+      notas.push(8);
+      console.log(notas.length);
+      console.log(notas[notas.length - 1]);
+    c: |
+      #include <stdio.h>
+
+      int main(void) {
+          int notas[10] = {7, 9, 4, 10};  /* lugar para 10 */
+          int cantidad = 4;               /* cuántos se usan */
+          notas[cantidad] = 8;
+          cantidad++;
+          printf("%d\n", cantidad);
+          printf("%d\n", notas[cantidad - 1]);
+          return 0;
+      }

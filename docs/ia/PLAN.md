@@ -39,7 +39,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 **Skills:** crear `/validar-contenido` y `/nuevo-tema` ✅ (creadas).
 **Listo cuando:** agregás un tema nuevo con solo crear una carpeta, y el validador avisa si hay errores.
 
-## 👉 H3. Mapa de estudio interactivo
+## ✅ H3. Mapa de estudio interactivo (cerrado 2026-12-17)
 **Objetivo:** el corazón de la app.
 
 - [x] Mapa con Cytoscape.js a partir del JSON generado
@@ -52,14 +52,14 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 **Skills:** `frontend-design`, `webapp-testing`.
 **Listo cuando:** elegís 3 temas y la app te arma la ruta con sus requisitos previos.
 
-## H4. Teoría, comparador y ejercicios
+## 👉 H4. Teoría, comparador y ejercicios
 **Objetivo:** que se pueda estudiar y practicar de verdad.
 
-- [ ] Página de tema con pestañas Teoría, Visualizador y Práctica
-- [ ] Comparador lado a lado (Python, JavaScript, C)
-- [ ] Ejercicios de 4 tipos: predecir salida, completar, encontrar el bug y traducir
-- [ ] Corrección automática con casos de prueba y mensajes de error claros
-- [ ] Pistas progresivas y solución al final
+- [x] Página de tema con pestañas Teoría, Visualizador y Práctica
+- [x] Comparador lado a lado (Python, JavaScript, C)
+- [x] Ejercicios de 4 tipos: predecir salida, completar, encontrar el bug y traducir
+- [x] Corrección automática con casos de prueba y mensajes de error claros
+- [x] Pistas progresivas y solución al final
 
 **Skills:** crear `/nuevo-ejercicio`; `webapp-testing`.
 **Listo cuando:** resolvés un ejercicio, fallás un caso y la app te dice exactamente cuál.

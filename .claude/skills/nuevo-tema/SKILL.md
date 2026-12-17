@@ -25,6 +25,8 @@ Fuentes (no copies sus reglas acá; leelas):
      si hace falta un tema que no existe, decilo y ofrecé alternativas;
    - las secciones de la teoría, en una línea cada una;
    - 2 o 3 ejercicios: tipo y qué se practica en cada uno. Variá los tipos.
+   - si `lenguajes` tiene dos o más, 1 a 3 ejemplos para `comparacion.yaml`
+     (D-021): el mismo programa en cada lenguaje, con su salida.
 4. **Trabajá en una rama** `tema-<id>` (E-003), salvo que ya estés en la
    rama del hito y el usuario diga lo contrario.
 5. **Escribí los archivos** en `content/<rama>/<id>/`.
@@ -49,3 +51,5 @@ Fuentes (no copies sus reglas acá; leelas):
   CC BY-SA 4.0 (ver `content/LICENSE.md`).
 - Solo los ejercicios en Python se pueden verificar con el script; si hacés
   uno en otro lenguaje, avisá que quedó sin verificar.
+- En `comparacion.yaml`, el script corre JavaScript con `node` y C con `gcc`
+  si están instalados; si alguno se salteó, avisá que lo va a comprobar el CI.

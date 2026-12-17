@@ -9,7 +9,7 @@ lcvtacode/
   CLAUDE.md, AGENTS.md     # contexto para agentes de IA
   docs/ia/                 # memoria, errores, plan, decisiones, etc.
   .claude/skills/          # skills del proyecto: inicio-sesion, cierre-sesion,
-                           # validar-contenido y nuevo-tema (H2)
+                           # validar-contenido y nuevo-tema (H2), nuevo-ejercicio (H4)
   content/                 # (H2) temas en Markdown + YAML, una carpeta por tema
     <rama>/<tema>/tema.yaml, teoria.md, ejercicios/*.yaml   # ver "Formato del contenido"
   scripts/                 # (H2) Python: validar contenido, generar JSON del mapa
@@ -22,13 +22,26 @@ lcvtacode/
                            # (H3) *.test.mjs: tests de src/lib/ con node:test (`npm test`)
   requirements.txt         # (H2) dependencias de Python: PyYAML
   src/                     # (H1) sitio Astro + Starlight
-    content/docs/          # páginas de Starlight: teoría y mapa.mdx (/mapa/, H3)
+    content/docs/          # páginas de Starlight: inicio y mapa.mdx (/mapa/, H3)
+    content.config.ts      # colecciones: docs (Starlight) y temas, teorias, comparaciones y ejercicios,
+                           # leídas de content/ con glob() (H4, D-020)
+    pages/temas/[id].astro # (H4) página de cada tema en /temas/<id>/ con pestañas
+                           # Teoría, Visualizador y Práctica (StarlightPage + Tabs)
+    pages/temas/[id]/ayuda.json.ts # (H4) pistas y solución de los ejercicios del tema (D-023)
     generated/             # (H2) mapa.json generado por scripts/; no se sube
     components/            # componentes Svelte (EditorPython, AnimacionBusquedaBinaria, MapaEstudio)
+                           # y Comparador.astro (comparador de lenguajes, H4, D-021);
+                           # Ejercicio.svelte (resolver y corregir un ejercicio, H4, D-022)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación,
                            # mapa.js (niveles, posiciones, filtros, requisitos y puentes, H3),
                            # progreso.js (estado de cada tema en IndexedDB, D-018),
-                           # ruta.js (ruta personalizada, guardada en ?ruta= de la dirección)
+                           # ruta.js (ruta personalizada, guardada en ?ruta= de la dirección),
+                           # temas.js (id por carpeta, primer bloque de código y menú lateral, H4),
+                           # ejecutar-codigo.js, js-worker.js y js-formato.js (ejecutar Python
+                           # y JavaScript del comparador en Web Workers, D-021), editor.js
+                           # (CodeMirror compartido), correccion.js (mensajes de la corrección, D-022)
+                           # y ayuda.js (pide ayuda.json una vez por tema, D-023)
+    styles/editor.css      # (H4) colores del resaltado de los editores, modo claro y oscuro
   public/                  # favicon.svg, robots.txt; pyodide/ se genera y no se sube
   .github/workflows/       # deploy.yml: build y publicación en GitHub Pages
                            # contenido.yml: tests, validador y verificador (H2)
@@ -51,6 +64,7 @@ lo repite, consume el JSON que generan los scripts (D-011).
 content/<rama>/<tema>/
   tema.yaml          # metadatos del tema (único lugar donde viven)
   teoria.md          # Markdown puro: sin frontmatter ni imports
+  comparacion.yaml   # (H4, opcional) el mismo programa en cada lenguaje (D-021)
   ejercicios/        # un archivo por ejercicio, ordenados por el número
     01-predecir.yaml
     02-implementar.yaml
@@ -108,6 +122,47 @@ visualizador: AnimacionBusquedaBinaria
 
 El número del nombre del archivo da el orden. H4 puede sumar campos al
 hacer el corrector; quitar o renombrar campos requiere una decisión nueva.
+
+### Comparación (`comparacion.yaml`, H4, D-021)
+
+Opcional. Solo en temas con dos lenguajes o más en `lenguajes`. Tiene un
+único campo, `ejemplos`: una lista donde cada ejemplo lleva
+
+| Campo | Obligatorio | Valor |
+|---|---|---|
+| `titulo` | sí | texto corto |
+| `explicacion` | no | texto (qué cambia entre lenguajes) |
+| `salida` | sí | texto exacto que imprime el programa en todos los lenguajes |
+| `python`, `javascript`, `c` | uno por cada lenguaje del tema | programa completo; en C, con `#include` y `main` |
+
+No se aceptan lenguajes que no estén en `lenguajes` del tema. El
+verificador ejecuta cada programa y compara con `salida` (JavaScript con
+`node`, C con `gcc`; si no están instalados, se saltean con aviso).
+
+```yaml
+ejemplos:
+  - titulo: Contar del 1 al 3
+    salida: |
+      1
+      2
+      3
+    python: |
+      for i in range(1, 4):
+          print(i)
+    javascript: |
+      for (let i = 1; i <= 3; i++) {
+        console.log(i);
+      }
+    c: |
+      #include <stdio.h>
+
+      int main(void) {
+          for (int i = 1; i <= 3; i++) {
+              printf("%d\n", i);
+          }
+          return 0;
+      }
+```
 
 ### JSON del mapa (`src/generated/mapa.json`, D-013)
 
