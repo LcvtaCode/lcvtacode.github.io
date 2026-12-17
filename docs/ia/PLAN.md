@@ -46,7 +46,7 @@ Claude Code, el agente arranca resumiendo lo que dice MEMORY.md.
 - [x] Filtros por rama y por lenguaje
 - [x] Colores por estado: sin empezar, en curso, dominado
 - [x] Clic en un nodo: abre el tema y muestra qué conviene saber antes
-- [ ] Selección de temas y armado de ruta personalizada en orden correcto
+- [x] Selección de temas y armado de ruta personalizada en orden correcto
 - [ ] Ruta compartible por link
 
 **Skills:** `frontend-design`, `webapp-testing`.

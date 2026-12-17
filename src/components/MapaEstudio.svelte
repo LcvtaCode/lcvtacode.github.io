@@ -13,6 +13,7 @@
     requisitosDe,
   } from '../lib/mapa.js';
   import { ESTADOS, ESTADO_INICIAL, NOMBRES_DE_ESTADO, abrirProgreso } from '../lib/progreso.js';
+  import { armarRuta, escribirRutaEnUrl, leerRutaDeUrl } from '../lib/ruta.js';
 
   let { mapa, paginas = {} } = $props(); // paginas: id del tema → URL de su página, si existe
 
@@ -147,11 +148,48 @@
 
   $effect(aplicarProgreso);
 
+  // --- Ruta personalizada (casilla 5): vive en ?ruta= de la dirección. ---
+  // El componente corre solo en el navegador (client:only), así que `location` existe.
+  let metas = $state(leerRutaDeUrl(location.search, mapa.temas.map((t) => t.id)));
+  const ruta = $derived(armarRuta(mapa.temas, metas));
+  const pendientesDeRuta = $derived(ruta.filter((paso) => estadoDe(paso.id) !== 'dominado'));
+  const minutosDeRuta = $derived(
+    pendientesDeRuta.reduce((total, paso) => total + (temasPorId.get(paso.id)?.duracion_min ?? 0), 0),
+  );
+
+  function alternarMeta(id) {
+    metas = metas.includes(id) ? metas.filter((meta) => meta !== id) : [...metas, id];
+  }
+
+  // Cada cambio reescribe la dirección sin recargar ni sumar pasos al historial.
+  $effect(() => {
+    history.replaceState(history.state, '', escribirRutaEnUrl(location.href, metas));
+  });
+
+  // En el mapa, cada tema de la ruta muestra su número de paso ("2. Listas").
+  function aplicarRuta() {
+    const numeros = new Map(ruta.map((paso, i) => [paso.id, i + 1]));
+    if (!cy) return;
+    cy.batch(() => {
+      for (const t of mapa.temas) {
+        const numero = numeros.get(t.id);
+        cy.getElementById(t.id).data('etiqueta', numero ? `${numero}. ${t.titulo}` : t.titulo);
+      }
+    });
+  }
+
+  $effect(aplicarRuta);
+
   // Nodos (temas), dependencias (flecha: "conviene saber antes") y puentes (punteados, sin flecha).
   function armarElementos() {
     const posiciones = calcularPosiciones(mapa.temas);
     const nodos = mapa.temas.map((tema) => ({
-      data: { id: tema.id, titulo: tema.titulo, color: COLORES[tema.rama] ?? COLOR_POR_DEFECTO },
+      data: {
+        id: tema.id,
+        titulo: tema.titulo,
+        etiqueta: tema.titulo, // con el número de paso si está en la ruta
+        color: COLORES[tema.rama] ?? COLOR_POR_DEFECTO,
+      },
       position: posiciones.get(tema.id),
     }));
     const dependencias = mapa.temas.flatMap((tema) =>
@@ -181,7 +219,7 @@
           'background-color': fondo,
           'border-width': 3,
           'border-color': 'data(color)',
-          label: 'data(titulo)',
+          label: 'data(etiqueta)',
           color: texto,
           'font-size': 13,
           'text-valign': 'bottom',
@@ -260,6 +298,7 @@
     });
     aplicarFiltro(coincidentes);
     aplicarProgreso();
+    aplicarRuta();
     cargarProgreso();
 
     // Tocar un tema lo elige en el panel de abajo; tocar el fondo, lo suelta.
@@ -359,6 +398,10 @@
         {/each}
       </div>
 
+      <button type="button" class="meta" aria-pressed={metas.includes(elegido)} onclick={() => alternarMeta(elegido)}>
+        {metas.includes(elegido) ? 'Quitar de mi ruta' : 'Agregar a mi ruta'}
+      </button>
+
       <h4>Conviene saber antes</h4>
       {#if requisitos.length === 0}
         <p>Nada: es un buen punto de partida.</p>
@@ -403,6 +446,41 @@
       {:else}
         <p class="detalle">La página de este tema llega pronto.</p>
       {/if}
+    {/if}
+  </section>
+
+  <!-- Ruta personalizada: las metas y todo lo que conviene saber antes, en orden. -->
+  <section class="panel" aria-labelledby="titulo-ruta">
+    <h3 id="titulo-ruta">Mi ruta</h3>
+    {#if ruta.length === 0}
+      <p class="detalle">
+        Elegí un tema y tocá "Agregar a mi ruta": se suman solos los temas que conviene saber antes, en
+        orden.
+      </p>
+    {:else}
+      <p class="detalle" aria-live="polite">
+        {pendientesDeRuta.length === 0
+          ? '¡Dominás todos los temas de la ruta!'
+          : `Te falta${pendientesDeRuta.length === 1 ? '' : 'n'} ${pendientesDeRuta.length} de ${ruta.length} temas, unos ${minutosDeRuta} min.`}
+      </p>
+      <ol class="requisitos">
+        {#each ruta as paso (paso.id)}
+          <li>
+            <span class="marca {estadoDe(paso.id)}" aria-hidden="true">
+              {estadoDe(paso.id) === 'dominado' ? '✓' : ''}
+            </span>
+            <button type="button" class="enlace" onclick={() => (elegido = paso.id)}>
+              {temasPorId.get(paso.id)?.titulo ?? paso.id}
+            </button>
+            <span class="detalle">
+              ({estadoDe(paso.id) === 'dominado' ? 'ya lo dominás' : NOMBRES_DE_ESTADO[estadoDe(paso.id)].toLowerCase()}{paso.meta
+                ? ', elegido por vos'
+                : ''})
+            </span>
+          </li>
+        {/each}
+      </ol>
+      <button type="button" class="vaciar" onclick={() => (metas = [])}>Vaciar ruta</button>
     {/if}
   </section>
   {#if avisoProgreso}
@@ -546,6 +624,16 @@
     color: var(--sl-color-text-accent);
     text-decoration: underline;
     font-size: inherit;
+  }
+  .meta {
+    margin-top: 0.6rem;
+  }
+  .meta[aria-pressed='true'] {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+  .vaciar {
+    margin-top: 0.75rem;
   }
   .abrir {
     display: inline-block;
