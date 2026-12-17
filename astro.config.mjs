@@ -31,7 +31,11 @@ export default defineConfig({
         { icon: 'github', label: 'GitHub', href: 'https://github.com/LcvtaCode/lcvtacode.github.io' },
       ],
       // Menú lateral: el mapa (H3) y los temas de content/, por rama y en orden de estudio.
-      sidebar: [{ label: 'Mapa de estudio', link: '/mapa/' }, ...sidebarDeTemas(mapa)],
+      sidebar: [
+        { label: 'Mapa de estudio', link: '/mapa/' },
+        { label: 'Mi progreso', link: '/progreso/' },
+        ...sidebarDeTemas(mapa),
+      ],
     }),
     // Componentes interactivos (editor, visualizadores) en Svelte (D-002).
     svelte(),

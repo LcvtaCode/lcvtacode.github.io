@@ -335,6 +335,26 @@ Formato: contexto, opciones, decisión y consecuencias.
   conexión cuando otra abre la 2 y deja de guardar hasta recargar. Las
   pistas vistas siguen sin guardarse.
 
+## D-025 · 2026-12-17 · Exportar e importar el progreso combinando, en `/progreso/`
+- Contexto: casilla 2 de H5. Sin cuentas ni servidor, un archivo es la única
+  forma de pasar el progreso a otro navegador o de tener un respaldo.
+- Opciones: dónde: **una página `/progreso/` ("Mi progreso")**, que en la
+  casilla 4 suma el panel, o botones debajo del mapa. Al importar:
+  **combinar** (gana lo más avanzado) o reemplazar todo con confirmación.
+- Decisión: JSON `{formato: "lcvtacode-progreso", version: 1, exportado,
+  temas, ejercicios}` con los registros de D-018 y D-024, respuestas
+  incluidas, en `lcvtacode-progreso-AAAA-MM-DD.json`. Se arma y se lee en el
+  navegador (`Blob` y `<input type="file">`), sin dependencias. Al importar
+  se muestra qué trae y se pide confirmar; se rechaza lo que no tenga el
+  `formato`, una `version` más nueva o pese más de 5 MB, y se ignoran los
+  registros rotos. Se combina en una sola transacción: de cada tema queda
+  el estado más reciente; un ejercicio resuelto en cualquiera de los dos
+  queda resuelto, intentos y fallos toman el mayor y la respuesta sale del
+  más reciente.
+- Consecuencias: importar nunca borra; "empezar de cero" sería otra
+  función. Si el repaso suma datos, sube `version` y `leerArchivo` sigue
+  aceptando los archivos viejos.
+
 ## Pendientes (para más adelante)
 - Ejecutar C en el navegador (D-021): cuando haya una opción liviana, mantenida y gratuita.
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.

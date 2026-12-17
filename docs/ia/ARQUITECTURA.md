@@ -22,7 +22,8 @@ lcvtacode/
                            # (H3) *.test.mjs: tests de src/lib/ con node:test (`npm test`)
   requirements.txt         # (H2) dependencias de Python: PyYAML
   src/                     # (H1) sitio Astro + Starlight
-    content/docs/          # páginas de Starlight: inicio y mapa.mdx (/mapa/, H3)
+    content/docs/          # páginas de Starlight: inicio, mapa.mdx (/mapa/, H3) y
+                           # progreso.mdx (/progreso/, exportar e importar, H5, D-025)
     content.config.ts      # colecciones: docs (Starlight) y temas, teorias, comparaciones y ejercicios,
                            # leídas de content/ con glob() (H4, D-020)
     pages/temas/[id].astro # (H4) página de cada tema en /temas/<id>/ con pestañas
@@ -33,11 +34,12 @@ lcvtacode/
                            # y Comparador.astro (comparador de lenguajes, H4, D-021);
                            # Ejercicio.svelte (resolver y corregir un ejercicio, H4, D-022;
                            # guarda cada intento, H5, D-024); ResumenPractica.svelte
-                           # ("N de M resueltos" y marcar el tema como dominado, D-024)
+                           # ("N de M resueltos" y marcar el tema como dominado, D-024);
+                           # ArchivoProgreso.svelte (descargar y cargar el progreso, D-025)
     lib/                   # JS sin interfaz: python-worker.js, lógica de cada animación,
                            # mapa.js (niveles, posiciones, filtros, requisitos y puentes, H3),
                            # progreso.js (estado de cada tema y de cada ejercicio en
-                           # IndexedDB, D-018, D-024),
+                           # IndexedDB, D-018, D-024; archivo de progreso, D-025),
                            # ruta.js (ruta personalizada, guardada en ?ruta= de la dirección),
                            # temas.js (id por carpeta, primer bloque de código y menú lateral, H4),
                            # ejecutar-codigo.js, js-worker.js y js-formato.js (ejecutar Python

@@ -1,0 +1,15 @@
+---
+title: Mi progreso
+description: Descargá una copia de tu progreso o cargala en otro navegador.
+# Los títulos están dentro del componente: el índice solo mostraría "Sinopsis".
+tableOfContents: false
+---
+
+import ArchivoProgreso from '../../components/ArchivoProgreso.svelte';
+
+Tu progreso (los estados de los temas y tus ejercicios) se guarda solo en este
+navegador: no hay cuentas ni servidor. Para pasarlo a otra compu u otro
+navegador, o para tener un respaldo, descargá una copia y cargala donde la
+necesites.
+
+<ArchivoProgreso client:load />

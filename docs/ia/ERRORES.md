@@ -96,4 +96,8 @@ Formato de cada entrada (reglas, no relatos; si pasan de 30, agrupar):
 - Regla: a un Worker se le manda una copia simple de los datos
   (`$state.snapshot(...)` o `JSON.parse(JSON.stringify(...))`), y todo
   `postMessage` va en un `try` que termina la ejecución si falla.
+- Se repitió en H5 (2026-12-17) con IndexedDB: `put` del archivo importado,
+  guardado en `$state`, falló con `DataCloneError`. La regla vale para todo
+  lo que copia datos con el algoritmo de clonado: `postMessage`, `put`/`add`
+  de IndexedDB y `structuredClone`.
 
