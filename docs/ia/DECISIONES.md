@@ -233,6 +233,26 @@ Formato: contexto, opciones, decisión y consecuencias.
   dirección. Entrar a `/mapa/` sin `?ruta=` (por ejemplo, desde el menú) la
   muestra vacía; recordar la última ruta puede sumarse en H5.
 
+## D-020 · 2026-12-17 · Páginas de tema armadas desde `content/` con colecciones de Astro
+- Contexto: casilla 1 de H4 y pendiente de D-013. La teoría de búsqueda
+  binaria está en dos lugares: `src/content/docs/teoria/` (publicada) y
+  `content/` (fuente de H2). La página de tema necesita pestañas Teoría,
+  Visualizador y Práctica con islas interactivas.
+- Opciones: **colecciones de Astro con el loader `glob()` sobre `content/`
+  y una ruta `.astro` propia dentro del layout de Starlight
+  (`StarlightPage`)**; cambiar el loader de la colección `docs` de Starlight
+  para que lea `content/` (exige `title` en `teoria.md` y fuerza las
+  pestañas dentro de Markdown); generar `.md` en `src/content/docs/` con
+  Python (más archivos generados, difícil componer pestañas).
+- Decisión: `content/` es la única fuente. Astro lee `tema.yaml` y
+  `teoria.md` con colecciones propias y cada tema tiene su página en una
+  ruta `.astro` con `StarlightPage`; las pestañas son un componente propio.
+  Se borra la copia de `src/content/docs/teoria/`.
+- Consecuencias: las páginas de tema no aparecen solas en el sidebar de
+  Starlight; hay que armarlo (se define en la casilla 1). Cambia la
+  dirección de las páginas de teoría; la vieja `/teoria/busqueda-binaria/`
+  redirige a la nueva para no romper links.
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.
