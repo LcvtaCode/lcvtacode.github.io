@@ -649,7 +649,7 @@ que use el mapa) y los bajos en el mismo pull request.
 - Obtenido: sobre blanco, Algoritmos `#f59e0b` da 2,15:1 y Matemática `#10b981` 2,54:1; el tilde blanco sobre esos rellenos, igual.
 - Causa probable: una sola paleta para los dos temas.
 - Propuesta: un tono más oscuro de cada rama en el tema claro (por ejemplo `#b45309` y `#047857`, 5:1 o más), elegido según `data-theme` igual que el texto.
-- Estado: abierto
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
 
 ### BUG-025 · Media · La rueda del mouse sobre el mapa no deja bajar por la página
 - Dónde: `/mapa/`, escritorio.
@@ -658,7 +658,7 @@ que use el mapa) y los bajos en el mismo pull request.
 - Obtenido: la página se frena (`scrollY` igual antes y después) y el mapa se aleja.
 - Causa probable: Cytoscape usa la rueda para el zoom (`userZoomingEnabled`).
 - Propuesta: zoom con Ctrl + rueda (y pellizco en el celular) más botones + y −; la rueda sola, para la página.
-- Estado: abierto
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
 
 ### BUG-026 · Baja · El mapa no se reacomoda al cambiar el tamaño de la ventana
 - Dónde: `/mapa/`.
@@ -667,7 +667,7 @@ que use el mapa) y los bajos en el mismo pull request.
 - Obtenido: queda cortado a la derecha hasta tocar "Centrar mapa".
 - Causa probable: `fit` solo se hace al cargar.
 - Propuesta: escuchar el evento `resize` de Cytoscape y reencuadrar si el usuario no movió ni hizo zoom.
-- Estado: abierto
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
 
 ### BUG-027 · Baja · El selector "Tema" se pasa del recuadro a 320 px
 - Dónde: panel del tema, 320 px.
@@ -676,7 +676,7 @@ que use el mapa) y los bajos en el mismo pull request.
 - Obtenido: termina en x = 305 y el recuadro en 304 (también se come el margen interno).
 - Causa probable: la opción "Elegí uno (o tocalo en el mapa)" fija el ancho mínimo del `<select>`.
 - Propuesta: `max-width: 100%` en el selector y un texto más corto ("Elegí un tema").
-- Estado: abierto
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
 
 ### BUG-028 · Baja · Los títulos saltan de h1 a h3
 - Dónde: `/mapa/`.
@@ -685,7 +685,7 @@ que use el mapa) y los bajos en el mismo pull request.
 - Obtenido: h1 "Mapa de estudio" → h3 "Búsqueda binaria" / "Mi ruta" → h2 "Todos los temas".
 - Causa probable: el panel usa h3 y h4 y está antes del primer h2.
 - Propuesta: subir un nivel los títulos del componente (h2 y h3).
-- Estado: abierto
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
 
 ### BUG-029 · Baja · Con todas las ramas apagadas, "Todos los temas" queda vacío sin explicación
 - Dónde: lista de temas debajo del mapa.
@@ -694,7 +694,7 @@ que use el mapa) y los bajos en el mismo pull request.
 - Obtenido: el título "Todos los temas" sin nada debajo.
 - Causa probable: el filtro oculta los `<li>` pero no avisa.
 - Propuesta: mostrar un aviso debajo del título cuando no queda ninguno visible.
-- Estado: abierto
+- Estado: verificado (2026-12-17, ronda 6; arreglado en `b801418`)
 
 ### Observaciones (no son defectos)
 - **Ruta propia y aviso de ruta compartida:** al recargar la ruta propia
@@ -712,6 +712,29 @@ que use el mapa) y los bajos en el mismo pull request.
   pantalla (`client:visible`); un clic en "Ejecutar" antes de eso se pierde.
   En la prueba S-02 pasó al hacer clic apenas se movió la página; para una
   persona la ventana es muy corta.
+
+## Ronda 6 · 2026-12-17 · Verificación de arreglos de H3
+
+**Versión probada:** rama `h3-mapa-interactivo`, commit `b801418`, con
+`npm run preview` en Chromium (panel de Claude): escritorio, 375 px y
+320 px, tema claro y oscuro (cambiados con el selector de Starlight).
+
+| Defecto | Prueba repetida | Resultado |
+|---|---|---|
+| BUG-024 | Tema claro: puntos y leyenda en `#2563eb`, `#b45309`, `#047857` y `#9333ea` (5:1 o más sobre blanco); tema oscuro, la paleta de antes. El tilde de "dominado" usa el color del fondo: blanco en claro, oscuro en oscuro (también arregla el tilde blanco sobre ámbar del oscuro). | ✅ |
+| BUG-025 | Rueda sobre el mapa: la página baja de 369 a 669 px y el mapa no cambia. Ctrl + rueda (evento simulado): el mapa se acerca y la página no se mueve. Botones + y − y el texto "Para acercar: Ctrl + rueda, pellizcar o + y −". | ✅ |
+| BUG-026 | "Centrar mapa" y pasar a 375 px: el mapa se reencuadra completo. Acercar con + y pasar a 320 px: respeta el zoom del usuario. | ✅ |
+| BUG-027 | 320 px: el selector termina en x = 217, dentro del recuadro (límite interno 288), vacío y con "Búsqueda binaria" elegido. Opción "Elegí un tema". | ✅ |
+| BUG-028 | Títulos: h1 Mapa de estudio → h2 Búsqueda binaria → h3 Conviene saber antes / Temas relacionados → h2 Mi ruta → h2 Todos los temas. | ✅ |
+| BUG-029 | Aviso oculto al cargar, visible con las 4 ramas apagadas ("Ningún tema coincide con los filtros del mapa.") y oculto al volver a prenderlas. | ✅ |
+
+**Regresión:** `npm run build` (4 páginas), `npm test` (19), consola sin
+errores en las pruebas.
+**No cubierto:** pellizco real en un celular y en un trackpad (solo el
+evento con `ctrlKey`, que es como lo envían los navegadores).
+
+**Veredicto:** 6 de 6 defectos verificados. 0 defectos abiertos: H3 pasa el
+criterio de aprobación.
 
 ---
 
