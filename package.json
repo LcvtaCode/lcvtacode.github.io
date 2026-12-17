@@ -9,6 +9,7 @@
     "url": "git+https://github.com/LcvtaCode/lcvtacode.github.io.git"
   },
   "homepage": "https://lcvtacode.github.io",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

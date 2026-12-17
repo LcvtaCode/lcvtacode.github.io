@@ -4,6 +4,11 @@
 tema**: su teoría y sus ejercicios. No hace falta tocar código: un tema es
 una carpeta con archivos de texto.
 
+Al abrir un pull request aceptás que tu aporte se publique con las
+licencias del proyecto: [CC BY-SA 4.0](content/LICENSE.md) para el contenido
+y [MIT](LICENSE) para el código. Si copiás material de otro lado, tiene que
+ser compatible con esa licencia y tenés que citarlo.
+
 ## Antes de empezar
 
 Necesitás:

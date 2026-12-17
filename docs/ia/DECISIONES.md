@@ -149,6 +149,22 @@ Formato: contexto, opciones, decisión y consecuencias.
   que todavía no existen. Cómo se arman las páginas de teoría desde
   `content/` (pendiente de D-011) pasa a H4, junto con la página de tema.
 
+## D-014 · 2026-12-17 · Licencias: MIT para el código, CC BY-SA 4.0 para el contenido
+- Contexto: el repo es público y CONTRIBUIR.md invita a sumar temas, pero no
+  tenía licencia: sin una, nadie puede reusar nada y los aportes no tienen
+  términos claros.
+- Opciones: código con MIT, Apache 2.0 o GPL 3.0; contenido con CC BY-SA
+  4.0, CC BY 4.0 o la misma licencia del código.
+- Decisión: **MIT** para el código (la más simple, facilita contribuir) y
+  **CC BY-SA 4.0** para el contenido educativo de `content/` y
+  `src/content/docs/` (como Wikipedia: se puede adaptar, pero las
+  adaptaciones siguen libres).
+- Consecuencias: `LICENSE` (MIT) en la raíz y `content/LICENSE.md` con un
+  resumen y el enlace al texto legal oficial; `package.json` declara MIT.
+  Quien abre un pull request acepta esas licencias (CONTRIBUIR.md). No se
+  puede copiar material con licencias incompatibles (por ejemplo, de libros
+  con todos los derechos reservados).
+
 ## Pendientes (para más adelante)
 - Java y otros compilados: cuando haya opción estable y gratuita en el navegador.
 - Sincronización entre dispositivos: requiere servidor, fuera mientras el presupuesto sea cero.
